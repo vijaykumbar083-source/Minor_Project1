@@ -8,9 +8,22 @@ require("dotenv").config();
 const express=require('express');
 const mongoose=require('mongoose');
 
+const userRouter=require("./routes/userRouter");
+const auth=require("./routes/auth");
+const recruiterRouter=require("./routes/recruiterRouter");
+
 const app=express();
 const DBURL="mongodb+srv://vijaykumbar083_db_user:root@cluster0.ybjn2ch.mongodb.net/Hiring_Plat";
 
+// Routes
+app.use("/", userRouter);
+app.use("/recruiter_dashboard",recruiterRouter);
+app.use("/", auth);
+
+
+
+// View Engine
+app.set("view engine", "ejs");
 
 const PORT=3001;
 
