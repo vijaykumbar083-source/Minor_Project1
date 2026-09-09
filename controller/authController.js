@@ -115,3 +115,20 @@ exports.signupPost = async (req, res) => {
 
     }
 };
+
+//logout
+exports.logout = (req, res) => {
+    console.log("Logout");
+
+    req.session.destroy((err) => {
+
+        if (err) {
+            console.log("Logout Error:", err);
+            return res.status(500).send("Unable to logout");
+        }
+
+        res.clearCookie("connect.sid");
+
+        res.redirect("/");
+    });
+};

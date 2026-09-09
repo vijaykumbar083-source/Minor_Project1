@@ -12,4 +12,7 @@ router.post("/login", authController.loginPost);
 router.get("/signup",authController.signup);
 router.post("/signup", authController.signupPost);
 
+//logout
+router.get("/logout", authController.logout);
+
 module.exports = router;

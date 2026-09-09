@@ -1,6 +1,9 @@
 const dns = require("node:dns");
 
+
 dns.setDefaultResultOrder("ipv4first");
+
+
 dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 require("dotenv").config();
@@ -8,7 +11,9 @@ require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const session = require("express-session");
-const MongoDBStore = require("connect-mongodb-session")(session);
+
+// MongoDB session store
+const MongoStore = require("connect-mongo").default;
 
 // Routes
 const userRouter = require("./routes/userRouter");
@@ -17,84 +22,104 @@ const recruiterRouter = require("./routes/recruiterRouter");
 
 const app = express();
 
+
+// =====================================================
+// MongoDB URL
+// =====================================================
+
 const DBURL ="mongodb+srv://vijaykumbar083_db_user:root@cluster0.ybjn2ch.mongodb.net/Hiring_Plat";
 
+
+// =====================================================
 // Middleware
+// =====================================================
+
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 
-// ===============================
-// MongoDB Session Store
+// =====================================================
+// SESSION
+// =====================================================
 
-const store = new MongoDBStore({
-    uri: DBURL,
-    collection: "sessions"
-});
+app.use(
+    session({
+        secret: process.env.SESSION_SECRET || "hireai-secret-key",
 
-store.on("error", (error) => {
-    console.log("Session Store Error:");
-    console.log(error);
-});
+        resave: false,
 
-// ===============================
-// Session
+        saveUninitialized: false,
 
-app.use(session({
-    secret: "hireai-secret-key",
-    resave: false,
-    saveUninitialized: false,
+        store: MongoStore.create({
+            mongoUrl: DBURL,
+            collectionName: "sessions"
+        }),
 
-    store: store,
+        cookie: {
+            maxAge: 60 * 60 * 1000, // 1 hour
+            httpOnly: true,
+            secure: false
+        }
+    })
+);
 
-    cookie: {
-        maxAge: 1000 * 60 * 60, // 1 hour
-        httpOnly: true
-    }
-}));
-
-
-// ===============================
-// Make session available in EJS
+// =====================================================
+// MAKE SESSION AVAILABLE IN EJS
+// =====================================================
 app.use((req, res, next) => {
 
-    res.locals.isLoggedIn = req.session.isLoggedIn || false;
-    res.locals.userType = req.session.userType || null;
-    res.locals.userId = req.session.userId || null;
+    res.locals.isLoggedIn =
+        req.session.isLoggedIn || false;
+
+    res.locals.userName =
+        req.session.userName || "";
+
+    res.locals.userType =
+        req.session.userType || "";
 
     next();
 });
 
 
-// ===============================
-// Routes
-
+// =====================================================
+// ROUTES
+// =====================================================
 app.use("/", userRouter);
 app.use("/recruiter_dashboard", recruiterRouter);
 app.use("/", auth);
 
-// ===============================
-// View Engine
+
+// =====================================================
+// VIEW ENGINE
+// =====================================================
 
 app.set("view engine", "ejs");
 
-// ===============================
-// MongoDB Connection
 
+// =====================================================
+// MONGODB CONNECTION
+// =====================================================
 const PORT = 3001;
-mongoose.connect(DBURL)
+
+mongoose
+    .connect(DBURL)
     .then(() => {
 
         console.log("MongoDB Connected Successfully");
 
         app.listen(PORT, () => {
-            console.log(`Server Connected: http://localhost:${PORT}`);
+
+            console.log(
+                `Server Connected: http://localhost:${PORT}`
+            );
+
         });
 
     })
     .catch((err) => {
 
         console.log("MongoDB Connection Failed");
+
         console.log(err.message);
 
     });
