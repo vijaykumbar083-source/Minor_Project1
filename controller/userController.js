@@ -1,5 +1,5 @@
 
-// ================= HOME =================
+//HOME
 
 exports.home = (req, res) => {
     console.log(req.url, req.body);
@@ -7,7 +7,7 @@ exports.home = (req, res) => {
 };
 
 
-// ================= USER DASHBOARD =================
+//USER DASHBOARD
 exports.user_dashboard=(req,res)=>{
     console.log("user_dashboard");
     console.log(req.url,req.body);

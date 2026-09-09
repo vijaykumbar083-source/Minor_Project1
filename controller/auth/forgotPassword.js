@@ -4,9 +4,9 @@ const User = require("../../models/usermodel");
 const sendEmail = require("../../utils/sendEmail");
 
 
-// =====================================================
+
 // FORGOT PASSWORD
-// =====================================================
+
 
 exports.forgotPassword = async (req, res) => {
 
@@ -25,7 +25,7 @@ exports.forgotPassword = async (req, res) => {
         });
 
 
-        // Do not reveal whether email exists
+        
         if (!user) {
 
             return res.render("auth/forgot_password", {
@@ -40,15 +40,15 @@ exports.forgotPassword = async (req, res) => {
         }
 
 
-        // =================================================
+        
         // Generate reset token
-        // =================================================
+        
 
         const resetToken =
             crypto.randomBytes(32).toString("hex");
 
 
-        // Hash token before saving
+    
         const hashedToken =
             crypto
                 .createHash("sha256")
@@ -56,11 +56,11 @@ exports.forgotPassword = async (req, res) => {
                 .digest("hex");
 
 
-        // Save token
+        
         user.resetPasswordToken = hashedToken;
 
 
-        // Token expires after 15 minutes
+        
         user.resetPasswordExpires =
             new Date(Date.now() + 15 * 60 * 1000);
 
@@ -68,17 +68,13 @@ exports.forgotPassword = async (req, res) => {
         await user.save();
 
 
-        // =================================================
-        // Reset URL
-        // =================================================
+        
 
         const resetLink =
             `http://localhost:3001/reset_password/${resetToken}`;
 
 
-        // =================================================
-        // Send Email
-        // =================================================
+        
 
         await sendEmail(
 
@@ -151,9 +147,7 @@ exports.forgotPassword = async (req, res) => {
         );
 
 
-        // =================================================
-        // Success
-        // =================================================
+        
 
         res.render("auth/forgot_password", {
 

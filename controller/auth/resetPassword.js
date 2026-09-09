@@ -4,26 +4,18 @@ const bcrypt = require("bcryptjs");
 const User = require("../../models/usermodel");
 
 
-// =====================================================
-// SHOW RESET PASSWORD PAGE
-// =====================================================
-
 exports.resetPasswordPage = async (req, res) => {
 
     try {
 
         const { token } = req.params;
 
-
-        // Hash token from URL
         const hashedToken =
             crypto
                 .createHash("sha256")
                 .update(token)
                 .digest("hex");
 
-
-        // Find user with valid token
         const user = await User.findOne({
 
             resetPasswordToken: hashedToken,
@@ -35,7 +27,7 @@ exports.resetPasswordPage = async (req, res) => {
         });
 
 
-        // Invalid / expired token
+        
         if (!user) {
 
             return res.send(`
@@ -52,8 +44,6 @@ exports.resetPasswordPage = async (req, res) => {
 
         }
 
-
-        // Show reset page
         res.render("auth/reset_password", {
 
             token: token,
@@ -76,10 +66,8 @@ exports.resetPasswordPage = async (req, res) => {
 
 };
 
-
-// =====================================================
 // RESET PASSWORD
-// =====================================================
+
 
 exports.resetPassword = async (req, res) => {
 
@@ -93,9 +81,7 @@ exports.resetPassword = async (req, res) => {
         } = req.body;
 
 
-        // =================================================
-        // Validate password
-        // =================================================
+        
 
         if (!password || !confirmPassword) {
 
@@ -110,7 +96,7 @@ exports.resetPassword = async (req, res) => {
         }
 
 
-        // Password match
+
         if (password !== confirmPassword) {
 
             return res.render(
@@ -124,7 +110,7 @@ exports.resetPassword = async (req, res) => {
         }
 
 
-        // Minimum length
+    
         if (password.length < 6) {
 
             return res.render(
@@ -139,9 +125,7 @@ exports.resetPassword = async (req, res) => {
         }
 
 
-        // =================================================
-        // Hash token
-        // =================================================
+        
 
         const hashedToken =
             crypto
@@ -150,7 +134,7 @@ exports.resetPassword = async (req, res) => {
                 .digest("hex");
 
 
-        // Find valid user
+        
         const user = await User.findOne({
 
             resetPasswordToken: hashedToken,
@@ -162,7 +146,7 @@ exports.resetPassword = async (req, res) => {
         });
 
 
-        // Token invalid / expired
+        
         if (!user) {
 
             return res.send(`
@@ -180,9 +164,7 @@ exports.resetPassword = async (req, res) => {
         }
 
 
-        // =================================================
-        // Hash new password
-        // =================================================
+      
 
         const hashedPassword =
             await bcrypt.hash(password, 10);
@@ -191,13 +173,13 @@ exports.resetPassword = async (req, res) => {
         user.password = hashedPassword;
 
 
-        // Delete reset token
+        
         user.resetPasswordToken = null;
 
         user.resetPasswordExpires = null;
 
 
-        // Save user
+        
         await user.save();
 
 
@@ -207,7 +189,7 @@ exports.resetPassword = async (req, res) => {
         );
 
 
-        // Redirect login
+        
         res.redirect("/login");
 
 

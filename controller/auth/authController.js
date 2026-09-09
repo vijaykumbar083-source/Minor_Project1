@@ -13,12 +13,12 @@ exports.loginPost = async (req, res) => {
 
         const { email, password } = req.body;
 
-        // Find user
+        
         const user = await User.findOne({
             email: email.trim().toLowerCase()
         });
 
-        // User not found
+        
         if (!user) {
             return res.send(`
                 <script>
@@ -28,13 +28,12 @@ exports.loginPost = async (req, res) => {
             `);
         }
 
-        // Check password
         const isMatch = await bcrypt.compare(
             password,
             user.password
         );
 
-        // Wrong password
+    
         if (!isMatch) {
             return res.send(`
                 <script>
@@ -44,12 +43,12 @@ exports.loginPost = async (req, res) => {
             `);
         }
 
-        // Create session
+        
         req.session.userId = user._id;
         req.session.isLoggedIn = true;
         req.session.userType = user.userType;
 
-        // Redirect based on account type
+        
         if (user.userType === "user") {
             return res.redirect("/user_dashboard");
         }
