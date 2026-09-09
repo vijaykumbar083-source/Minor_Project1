@@ -1,4 +1,5 @@
 const dns = require("node:dns");
+const path = require("path");
 
 
 dns.setDefaultResultOrder("ipv4first");
@@ -94,6 +95,7 @@ app.use("/", auth);
 // =====================================================
 
 app.set("view engine", "ejs");
+app.set("views", path.join(__dirname, "views"));
 
 
 // =====================================================

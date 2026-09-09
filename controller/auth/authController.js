@@ -1,5 +1,5 @@
-const User = require("../models/usermodel");
-const bcrypt = require("bcrypt");
+const User = require("../../models/usermodel");
+const bcrypt = require("bcrypt");   
 
 //login
 exports.login = (req, res) => {
@@ -75,44 +75,35 @@ exports.signup=(req,res)=>{
 
 exports.signupPost = async (req, res) => {
     try {
-        
-        const {
-            firstName,
-            lastName,
-            email,
-            password,
-            userType
-        } = req.body;
 
-        // Hash password before saving
+        const { firstName, lastName, email, password, userType } = req.body;
+
         const hashedPassword = await bcrypt.hash(password, 10);
 
-        // Create user
         const newUser = new User({
             firstName: firstName,
             lastName: lastName,
-            email: email.toLowerCase().trim(),
+            email: email.trim().toLowerCase(),
             password: hashedPassword,
             userType: userType
         });
 
         await newUser.save();
-        res.send(`
+
+        console.log("User saved successfully");
+
+        return res.send(`
             <script>
                 alert("User saved successfully!");
                 window.location.href = "/login";
             </script>
         `);
 
-        console.log("User saved successfully");
-
-        res.redirect("/login");
-
     } catch (error) {
 
-        console.log(error);
-        res.status(500).send("Error creating user");
+        console.log("Signup Error:", error);
 
+        return res.status(500).send("Error creating user");
     }
 };
 
