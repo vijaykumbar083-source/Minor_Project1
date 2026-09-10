@@ -76,13 +76,25 @@ exports.signupPost = async (req, res) => {
     try {
 
         const { firstName, lastName, email, password, userType } = req.body;
+         const cleanEmail = email.trim().toLowerCase();
+
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+        if (!emailRegex.test(cleanEmail)) {
+            return res.send(`
+                <script>
+                    alert("Please enter a valid email address");
+                    window.location.href = "/signup";
+                </script>
+            `);
+        }
 
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const newUser = new User({
             firstName: firstName,
             lastName: lastName,
-            email: email.trim().toLowerCase(),
+            email:cleanEmail,
             password: hashedPassword,
             userType: userType
         });

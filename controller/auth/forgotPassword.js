@@ -38,10 +38,6 @@ exports.forgotPassword = async (req, res) => {
             });
 
         }
-
-
-        
-        // Generate reset token
         
 
         const resetToken =
@@ -80,7 +76,7 @@ exports.forgotPassword = async (req, res) => {
 
             user.email,
 
-            "HireAI - Reset Password",
+            "Hiring Platform - Reset Password",
 
             `
             <div style="
@@ -92,7 +88,7 @@ exports.forgotPassword = async (req, res) => {
                 border-radius: 10px;
             ">
 
-                <h2>Reset Your HireAI Password</h2>
+                <h2>Reset Your Hiring platformPassword</h2>
 
                 <p>
                     We received a request to reset your password.
@@ -133,7 +129,7 @@ exports.forgotPassword = async (req, res) => {
                     font-size: 12px;
                     color: #777;
                 ">
-                    HireAI Platform
+                    Hiring Platform
                 </p>
 
             </div>
