@@ -1,13 +1,190 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>Recruiter</title>
-    </head>
-    <body>
-        <h1>
-            Recruiter Dashboard
-        </h1>
-         <a href="/logout">Logout</a>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recruiter Dashboard - HireConnect</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="user/userdashboard.css">
+</head>
+<body>
+
+  <!-- Recruiter Top Navigation -->
+  <%- include('../partials/recruiter_navbar', { active: 'dashboard' }) %>
+
+  <main class="main-container">
+    
+    <!-- Dashboard Header -->
+    <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <h1 class="page-title">Talent Acquisition Hub</h1>
+        <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">
+          Monitor job listings, AI applicant matches, and scheduled interview rounds.
+        </p>
+      </div>
+
+      <a href="/recruiter_dashboard/post_job" class="btn-resume-builder">
+        <i class="fa-solid fa-plus"></i> Post New Job
+      </a>
+    </div>
+
+    <!-- 4 Stats Cards -->
+    <div class="stats-grid" style="grid-template-columns: repeat(4, 1fr);">
+      <div class="stat-card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span class="stat-label">Active Job Posts</span>
+          <i class="fa-solid fa-briefcase" style="color: var(--primary);"></i>
+        </div>
+        <span class="stat-value">6</span>
+        <span class="stat-tag tag-green">2 Hiring High Priority</span>
+      </div>
+
+      <div class="stat-card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span class="stat-label">Total Applicants</span>
+          <i class="fa-solid fa-users" style="color: var(--text-muted);"></i>
+        </div>
+        <span class="stat-value">142</span>
+        <span class="stat-tag tag-green"><i class="fa-solid fa-arrow-trend-up"></i> +24 today</span>
+      </div>
+
+      <div class="stat-card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span class="stat-label">AI Screened</span>
+          <i class="fa-solid fa-wand-magic-sparkles" style="color: #8B5CF6;"></i>
+        </div>
+        <span class="stat-value">118</span>
+        <span class="stat-tag tag-green">83% Qualified</span>
+      </div>
+
+      <div class="stat-card">
+        <div style="display: flex; justify-content: space-between; align-items: center;">
+          <span class="stat-label">Interviews Today</span>
+          <i class="fa-solid fa-calendar-check" style="color: #2563EB;"></i>
+        </div>
+        <span class="stat-value">3</span>
+        <span class="stat-tag tag-orange">Next at 2:00 PM</span>
+      </div>
+    </div>
+
+    <!-- Main Grid Content -->
+    <div class="dashboard-grid">
+      
+      <!-- Left Column: Active Job Postings -->
+      <div class="content-card">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px;">
+          <h2 class="card-title" style="margin-bottom: 0;">Active Job Postings</h2>
+          <a href="/recruiter_dashboard/manage_jobs" style="color: var(--primary); font-size: 13px; font-weight: 700; text-decoration: none;">Manage All (6)</a>
+        </div>
+
+        <div class="app-list">
+          
+          <div class="app-item" style="padding: 16px;">
+            <div>
+              <strong style="font-size: 15px; display: block; color: var(--text-main);">Full Stack Web Developer</strong>
+              <span style="font-size: 12px; color: var(--text-muted);">Engineering • Posted 3 days ago • Remote</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 16px;">
+              <div style="text-align: right;">
+                <strong style="font-size: 14px; display: block;">48 Candidates</strong>
+                <span style="font-size: 11px; color: var(--text-muted);">12 Shortlisted</span>
+              </div>
+              <a href="/recruiter_dashboard/view_applicants" class="icon-btn" title="View Applicants">
+                <i class="fa-solid fa-chevron-right"></i>
+              </a>
+            </div>
+          </div>
+
+          <div class="app-item" style="padding: 16px;">
+            <div>
+              <strong style="font-size: 15px; display: block; color: var(--text-main);">Node.js Backend Specialist</strong>
+              <span style="font-size: 12px; color: var(--text-muted);">Backend Team • Posted 1 week ago • Hybrid</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 16px;">
+              <div style="text-align: right;">
+                <strong style="font-size: 14px; display: block;">31 Candidates</strong>
+                <span style="font-size: 11px; color: var(--text-muted);">8 Shortlisted</span>
+              </div>
+              <a href="/recruiter_dashboard/view_applicants" class="icon-btn" title="View Applicants">
+                <i class="fa-solid fa-chevron-right"></i>
+              </a>
+            </div>
+          </div>
+
+          <div class="app-item" style="padding: 16px;">
+            <div>
+              <strong style="font-size: 15px; display: block; color: var(--text-main);">AI / Machine Learning Engineer</strong>
+              <span style="font-size: 12px; color: var(--text-muted);">AI Labs • Posted 2 weeks ago • On-site</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 16px;">
+              <div style="text-align: right;">
+                <strong style="font-size: 14px; display: block;">63 Candidates</strong>
+                <span style="font-size: 11px; color: var(--text-muted);">18 Shortlisted</span>
+              </div>
+              <a href="/recruiter_dashboard/view_applicants" class="icon-btn" title="View Applicants">
+                <i class="fa-solid fa-chevron-right"></i>
+              </a>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Right Column: Top Candidates Shortlist -->
+      <div style="display: flex; flex-direction: column; gap: 20px;">
         
-    </body>
+        <div class="content-card">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px;">
+            <h2 class="card-title" style="margin-bottom: 0; font-size: 16px;">Top AI Matches</h2>
+            <span class="stat-tag tag-green">High Score</span>
+          </div>
+
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid var(--border-color);">
+              <div style="display: flex; gap: 10px; align-items: center;">
+                <img src="https://i.pravatar.cc/100?img=33" alt="Candidate" style="width: 36px; height: 36px; border-radius: 50%;">
+                <div>
+                  <strong style="font-size: 13px; display: block;">Vijay Kumbar</strong>
+                  <span style="font-size: 11px; color: var(--text-muted);">Full Stack • Node.js, Express</span>
+                </div>
+              </div>
+              <span style="font-size: 12px; font-weight: 800; color: #16A34A; background: #E6F4EA; padding: 4px 8px; border-radius: 6px;">95% Match</span>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid var(--border-color);">
+              <div style="display: flex; gap: 10px; align-items: center;">
+                <img src="https://i.pravatar.cc/100?img=47" alt="Candidate" style="width: 36px; height: 36px; border-radius: 50%;">
+                <div>
+                  <strong style="font-size: 13px; display: block;">Sarah Jenkins</strong>
+                  <span style="font-size: 11px; color: var(--text-muted);">AI Engineer • Python, Gemini</span>
+                </div>
+              </div>
+              <span style="font-size: 12px; font-weight: 800; color: #16A34A; background: #E6F4EA; padding: 4px 8px; border-radius: 6px;">91% Match</span>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; align-items: center; padding: 10px;">
+              <div style="display: flex; gap: 10px; align-items: center;">
+                <img src="https://i.pravatar.cc/100?img=11" alt="Candidate" style="width: 36px; height: 36px; border-radius: 50%;">
+                <div>
+                  <strong style="font-size: 13px; display: block;">Alex Rivera</strong>
+                  <span style="font-size: 11px; color: var(--text-muted);">Frontend • React, CSS</span>
+                </div>
+              </div>
+              <span style="font-size: 12px; font-weight: 800; color: #B06000; background: #FEF7E0; padding: 4px 8px; border-radius: 6px;">87% Match</span>
+            </div>
+
+          </div>
+
+          <a href="/recruiter_dashboard/view_applicants" class="btn-resume-builder" style="justify-content: center; width: 100%; margin-top: 14px; background: var(--dark-accent);">
+            Review All Candidates
+          </a>
+        </div>
+
+      </div>
+
+    </div>
+  </main>
+
+</body>
 </html>

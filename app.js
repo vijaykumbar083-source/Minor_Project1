@@ -23,26 +23,16 @@ const recruiterRouter = require("./routes/recruiterRouter");
 
 const app = express();
 
-
-// =====================================================
 // MongoDB URL
-// =====================================================
 
 const DBURL ="mongodb+srv://vijaykumbar083_db_user:root@cluster0.ybjn2ch.mongodb.net/Hiring_Plat";
 
-
-// =====================================================
 // Middleware
-// =====================================================
-
 app.use(express.urlencoded({ extended: true }));
 app.use(express.json());
 
 
-// =====================================================
 // SESSION
-// =====================================================
-
 app.use(
     session({
         secret: process.env.SESSION_SECRET || "hireai-secret-key",
@@ -64,9 +54,6 @@ app.use(
     })
 );
 
-// =====================================================
-// MAKE SESSION AVAILABLE IN EJS
-// =====================================================
 app.use((req, res, next) => {
 
     res.locals.isLoggedIn =
@@ -82,46 +69,34 @@ app.use((req, res, next) => {
 });
 
 
-// =====================================================
 // ROUTES
-// =====================================================
 app.use("/", userRouter);
 app.use("/recruiter_dashboard", recruiterRouter);
 app.use("/", auth);
 
 
-// =====================================================
 // VIEW ENGINE
-// =====================================================
 
 app.set("view engine", "ejs");
 app.set("views", path.join(__dirname, "views"));
+app.use(express.static(path.join(__dirname, "public")));
 
-
-// =====================================================
 // MONGODB CONNECTION
-// =====================================================
 const PORT = 3001;
 
 mongoose
     .connect(DBURL)
     .then(() => {
-
         console.log("MongoDB Connected Successfully");
-
         app.listen(PORT, () => {
 
             console.log(
                 `Server Connected: http://localhost:${PORT}`
             );
-
         });
 
     })
     .catch((err) => {
-
         console.log("MongoDB Connection Failed");
-
         console.log(err.message);
-
     });

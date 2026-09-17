@@ -1,13 +1,83 @@
 <!DOCTYPE html>
-<html>
-    <head>
-        <title>user</title>
-    </head>
-    <body>
-        <h1>
-            User Dashboard
-        </h1>
-         <a href="/logout">Logout</a>
-        
-    </body>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Candidate Dashboard - HireConnect</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/user/userdashboard.css">
+</head>
+<body>
+
+  <!-- Include Top Navigation Partial -->
+<%- include('../partials/navbar', { active: 'dashboard' }) %>
+
+  <!-- Dashboard Workspace -->
+  <main class="main-container">
+    <div class="page-header">
+      <h1 class="page-title">Candidate Command Center</h1>
+      <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">
+        Track active job applications, ATS resume score analytics, and interview schedules.
+      </p>
+    </div>
+
+    <!-- Analytics Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <span class="stat-label">AI ATS Match Rating</span>
+        <span class="stat-value">88%</span>
+        <span class="stat-tag tag-green">Optimized via Gemini AI</span>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-label">Active Applications</span>
+        <span class="stat-value">4</span>
+        <span class="stat-tag tag-orange">2 Pending Assessment</span>
+      </div>
+
+      <div class="stat-card">
+        <span class="stat-label">Upcoming Interviews</span>
+        <span class="stat-value">1</span>
+        <span class="stat-tag tag-green">Technical Loop Mon</span>
+      </div>
+    </div>
+
+    <!-- Grid Content -->
+    <div class="dashboard-grid">
+      <!-- Left Column: Applications Tracker -->
+      <div class="content-card">
+        <h2 class="card-title">Recent Applications</h2>
+        <div class="app-list">
+          <div class="app-item">
+            <div>
+              <strong style="font-size: 14px; display: block;">Full Stack Developer</strong>
+              <span style="font-size: 12px; color: var(--text-muted);">Meridian Labs • Applied 2 days ago</span>
+            </div>
+            <span class="stat-tag tag-green">Interviewing</span>
+          </div>
+
+          <div class="app-item">
+            <div>
+              <strong style="font-size: 14px; display: block;">Node.js / AI Engineer</strong>
+              <span style="font-size: 12px; color: var(--text-muted);">TalentIQ Tech • Applied 1 week ago</span>
+            </div>
+            <span class="stat-tag tag-orange">Assessment Sent</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Quick Resume AI Panel -->
+      <div class="content-card">
+        <h2 class="card-title">Resume Optimization</h2>
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
+          Use our live editor to improve missing skills and project impact metrics.
+        </p>
+        <a href="/user_dashboard/resume/builder" class="btn-resume-builder" style="justify-content: center;">
+          <i class="fa-solid fa-pen-to-square"></i> Launch Builder
+        </a>
+      </div>
+    </div>
+  </main>
+
+</body>
 </html>

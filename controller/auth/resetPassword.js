@@ -3,22 +3,13 @@ const bcrypt = require("bcryptjs");
 
 const User = require("../../models/usermodel");
 
-
 exports.resetPasswordPage = async (req, res) => {
-
     try {
-
         const { token } = req.params;
-
-        const hashedToken =
-            crypto
-                .createHash("sha256")
-                .update(token)
-                .digest("hex");
+        const hashedToken =crypto.createHash("sha256").update(token).digest("hex");
 
         const user = await User.findOne({
-
-            resetPasswordToken: hashedToken,
+        resetPasswordToken: hashedToken,
 
             resetPasswordExpires: {
                 $gt: Date.now()
@@ -27,7 +18,6 @@ exports.resetPasswordPage = async (req, res) => {
         });
 
 
-        
         if (!user) {
 
             return res.send(`
@@ -45,10 +35,8 @@ exports.resetPasswordPage = async (req, res) => {
         }
 
         res.render("auth/reset_password", {
-
             token: token,
-
-            error: null
+             error: null
 
         });
 
@@ -72,7 +60,6 @@ exports.resetPasswordPage = async (req, res) => {
 exports.resetPassword = async (req, res) => {
 
     try {
-
         const { token } = req.params;
 
         const {
@@ -127,14 +114,9 @@ exports.resetPassword = async (req, res) => {
 
         
 
-        const hashedToken =
-            crypto
-                .createHash("sha256")
-                .update(token)
-                .digest("hex");
+        const hashedToken = crypto.createHash("sha256").update(token).digest("hex");
 
 
-        
         const user = await User.findOne({
 
             resetPasswordToken: hashedToken,
@@ -166,22 +148,17 @@ exports.resetPassword = async (req, res) => {
 
       
 
-        const hashedPassword =
-            await bcrypt.hash(password, 10);
-
-
+        const hashedPassword =await bcrypt.hash(password, 10);
         user.password = hashedPassword;
 
 
         
         user.resetPasswordToken = null;
-
         user.resetPasswordExpires = null;
 
 
         
         await user.save();
-
 
         console.log(
             "Password successfully changed for:",

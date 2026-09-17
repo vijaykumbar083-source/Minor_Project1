@@ -1,0 +1,88 @@
+<header class="top-navbar">
+  
+  <!-- Left: Brand Logo & Navigation Links -->
+  <div class="nav-section-left">
+    <a href="/user_dashboard" class="brand-logo">
+      <div class="brand-icon">H</div>
+      <span class="brand-name">HireConnect</span>
+    </a>
+
+    <nav>
+      <ul class="top-nav-menu">
+        <li class="<%= typeof active !== 'undefined' && active === 'dashboard' ? 'active' : '' %>">
+          <a href="/user_dashboard">
+            <i class="fa-solid fa-house"></i>
+            Dashboard
+          </a>
+        </li>
+
+        <li class="<%= typeof active !== 'undefined' && active === 'profile' ? 'active' : '' %>">
+          <a href="/profile">
+            <i class="fa-solid fa-user"></i>
+            My Profile
+          </a>
+        </li>
+
+        <li class="<%= typeof active !== 'undefined' && active === 'resume' ? 'active' : '' %>">
+          <a href="/user_dashboard/resume">
+            <i class="fa-solid fa-file"></i>
+            Resume
+          </a>
+        </li>
+
+        <li class="<%= typeof active !== 'undefined' && active === 'jobs' ? 'active' : '' %>">
+          <a href="/user_dashboard/jobs">
+            <i class="fa-solid fa-briefcase"></i>
+            Jobs
+          </a>
+        </li>
+
+        <li class="<%= typeof active !== 'undefined' && active === 'applications' ? 'active' : '' %>">
+          <a href="/user_dashboard/applications">
+            <i class="fa-solid fa-paper-plane"></i>
+            Applications
+          </a>
+        </li>
+
+        <li class="<%= typeof active !== 'undefined' && active === 'interviews' ? 'active' : '' %>">
+          <a href="/user_dashboard/interviews">
+            <i class="fa-solid fa-calendar-days"></i>
+            Interviews
+          </a>
+        </li>
+
+        <li class="<%= typeof active !== 'undefined' && active === 'settings' ? 'active' : '' %>">
+          <a href="/user_dashboard/settings">
+            <i class="fa-solid fa-gear"></i>
+            Settings
+          </a>
+        </li>
+      </ul>
+    </nav>
+  </div>
+
+  <!-- Right: Search, Resume Builder CTA, Notifications, Profile & Logout -->
+  <div class="nav-section-right">
+    <div class="search-box">
+      <i class="fa-solid fa-magnifying-glass"></i>
+      <input type="text" class="search-input" placeholder="Search jobs...">
+    </div>
+
+    <a href="/user_dashboard/resume/builder" class="btn-resume-builder">
+      <i class="fa-solid fa-wand-magic-sparkles"></i>
+      Resume Builder
+    </a>
+
+    <button class="icon-btn" aria-label="Notifications">
+      <i class="fa-regular fa-bell"></i>
+      <span class="badge">3</span>
+    </button>
+
+    <a href="/logout" class="logout-icon" title="Logout">
+      <i class="fa-solid fa-right-from-bracket"></i>
+    </a>
+
+    <img src="https://i.pravatar.cc/100?img=32" alt="User Profile" class="user-avatar">
+  </div>
+
+</header>

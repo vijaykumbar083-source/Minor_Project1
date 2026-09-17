@@ -3,76 +3,48 @@ const crypto = require("crypto");
 const User = require("../../models/usermodel");
 const sendEmail = require("../../utils/sendEmail");
 
-
-
 // FORGOT PASSWORD
-
-
 exports.forgotPassword = async (req, res) => {
 
     try {
-
-        const email = req.body.email
+         const email = req.body.email
             .trim()
             .toLowerCase();
 
         console.log("Forgot password request:", email);
 
-
-        // Find user
         const user = await User.findOne({
             email: email
         });
 
 
-        
         if (!user) {
 
             return res.render("auth/forgot_password", {
 
                 error: null,
-
-                success:
+            success:
                     "If this email is registered, a reset link has been sent."
-
             });
 
         }
         
-
-        const resetToken =
-            crypto.randomBytes(32).toString("hex");
+    const resetToken =crypto.randomBytes(32).toString("hex");
 
 
     
-        const hashedToken =
-            crypto
-                .createHash("sha256")
-                .update(resetToken)
-                .digest("hex");
+        const hashedToken = crypto.createHash("sha256").update(resetToken).digest("hex");
 
-
-        
         user.resetPasswordToken = hashedToken;
 
-
-        
-        user.resetPasswordExpires =
-            new Date(Date.now() + 15 * 60 * 1000);
+         user.resetPasswordExpires =new Date(Date.now() + 15 * 60 * 1000);
 
 
         await user.save();
 
+    const resetLink =`http://localhost:3001/reset_password/${resetToken}`;
 
-        
-
-        const resetLink =
-            `http://localhost:3001/reset_password/${resetToken}`;
-
-
-        
-
-        await sendEmail(
+    await sendEmail(
 
             user.email,
 
