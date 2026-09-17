@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Applications - HireConnect</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="user/userdashboard.css">
+</head>
+<body>
+  <%- include('../partials/navbar', { active: 'dashboard' }) %>
+
+  <main class="main-container">
+    <div class="page-header">
+      <h1 class="page-title">Application Status</h1>
+      <p style="color: var(--text-muted); font-size: 14px;">Track real-time responses and assessment schedules for active job submissions.</p>
+    </div>
+
+    <div class="content-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Role & Company</th>
+            <th>Applied Date</th>
+            <th>AI Match Score</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <strong>Full Stack Developer</strong><br>
+              <span style="font-size: 12px; color: var(--text-muted);">Meridian Labs</span>
+            </td>
+            <td>Sep 12, 2026</td>
+            <td><span class="stat-tag tag-green">92%</span></td>
+            <td><span class="status-badge badge-interview">Interview Scheduled</span></td>
+            <td><a href="/user_dashboard/interviews" class="icon-btn" title="View Details"><i class="fa-solid fa-arrow-right"></i></a></td>
+          </tr>
+          <tr>
+            <td>
+              <strong>Frontend Engineer</strong><br>
+              <span style="font-size: 12px; color: var(--text-muted);">Nexus Tech</span>
+            </td>
+            <td>Sep 15, 2026</td>
+            <td><span class="stat-tag tag-orange">85%</span></td>
+            <td><span class="status-badge badge-review">Under Review</span></td>
+            <td><button class="icon-btn" title="Withdraw"><i class="fa-solid fa-xmark"></i></button></td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

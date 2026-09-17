@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume Builder</title>
+    <link rel="stylesheet" href="/user/resume_builder.css">
+</head>
+
+<body>
+    
+
+<header class="topbar">
+    <div class="logo">
+        <span>H</span> HireConnect
+    </div>
+
+    <div class="top-actions">
+        <button class="btn-outline">Preview</button>
+        <button class="btn-primary">Download PDF</button>
+    </div>
+</header>
+
+<div class="builder">
+
+    <!-- LEFT SIDE -->
+    <section class="editor">
+
+        <div class="editor-header">
+            <h2>Resume Builder</h2>
+            <p>Enter your details manually</p>
+        </div>
+
+        <!-- PERSONAL INFORMATION -->
+        <div class="form-card">
+            <h3>Personal Information</h3>
+
+            <div class="row">
+                <div class="field">
+                    <label>First Name</label>
+                    <input type="text" placeholder="Enter first name">
+                </div>
+
+                <div class="field">
+                    <label>Last Name</label>
+                    <input type="text" placeholder="Enter last name">
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Professional Title</label>
+                <input type="text" placeholder="e.g. Full Stack Developer">
+            </div>
+
+            <div class="row">
+                <div class="field">
+                    <label>Email</label>
+                    <input type="email" placeholder="example@gmail.com">
+                </div>
+
+                <div class="field">
+                    <label>Phone</label>
+                    <input type="text" placeholder="+91 9876543210">
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Location</label>
+                <input type="text" placeholder="Bengaluru, India">
+            </div>
+
+            <div class="field">
+                <label>LinkedIn</label>
+                <input type="text" placeholder="linkedin.com/in/username">
+            </div>
+
+            <div class="field">
+                <label>GitHub</label>
+                <input type="text" placeholder="github.com/username">
+            </div>
+        </div>
+
+
+        <!-- SUMMARY -->
+        <div class="form-card">
+            <h3>Professional Summary</h3>
+
+            <div class="field">
+                <label>Summary</label>
+                <textarea rows="5"
+                    placeholder="Write a short professional summary..."></textarea>
+            </div>
+        </div>
+
+
+        <!-- EDUCATION -->
+        <div class="form-card">
+            <div class="section-head">
+                <h3>Education</h3>
+                <button class="add-btn">+ Add</button>
+            </div>
+
+            <div class="field">
+                <label>Degree</label>
+                <input type="text" placeholder="B.E. Computer Science">
+            </div>
+
+            <div class="field">
+                <label>College / University</label>
+                <input type="text" placeholder="College Name">
+            </div>
+
+            <div class="row">
+                <div class="field">
+                    <label>Start Year</label>
+                    <input type="text" placeholder="2022">
+                </div>
+
+                <div class="field">
+                    <label>End Year</label>
+                    <input type="text" placeholder="2026">
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Percentage / CGPA</label>
+                <input type="text" placeholder="8.5 CGPA">
+            </div>
+        </div>
+
+
+        <!-- SKILLS -->
+        <div class="form-card">
+            <h3>Skills</h3>
+
+            <div class="field">
+                <label>Technical Skills</label>
+                <textarea rows="4"
+                    placeholder="C++, JavaScript, Node.js, Express.js, MongoDB..."></textarea>
+            </div>
+        </div>
+
+
+        <!-- EXPERIENCE -->
+        <div class="form-card">
+            <div class="section-head">
+                <h3>Experience</h3>
+                <button class="add-btn">+ Add</button>
+            </div>
+
+            <div class="field">
+                <label>Job Title</label>
+                <input type="text" placeholder="Software Developer Intern">
+            </div>
+
+            <div class="field">
+                <label>Company</label>
+                <input type="text" placeholder="Company Name">
+            </div>
+
+            <div class="row">
+                <div class="field">
+                    <label>Start Date</label>
+                    <input type="text" placeholder="June 2025">
+                </div>
+
+                <div class="field">
+                    <label>End Date</label>
+                    <input type="text" placeholder="August 2025">
+                </div>
+            </div>
+
+            <div class="field">
+                <label>Description</label>
+                <textarea rows="4"
+                    placeholder="Describe your responsibilities and achievements..."></textarea>
+            </div>
+        </div>
+
+
+        <!-- PROJECTS -->
+        <div class="form-card">
+            <div class="section-head">
+                <h3>Projects</h3>
+                <button class="add-btn">+ Add</button>
+            </div>
+
+            <div class="field">
+                <label>Project Name</label>
+                <input type="text" placeholder="HireConnect">
+            </div>
+
+            <div class="field">
+                <label>Technologies</label>
+                <input type="text" placeholder="Node.js, Express, MongoDB">
+            </div>
+
+            <div class="field">
+                <label>Project Description</label>
+                <textarea rows="4"
+                    placeholder="Describe your project..."></textarea>
+            </div>
+        </div>
+
+
+        <!-- CERTIFICATIONS -->
+        <div class="form-card">
+            <div class="section-head">
+                <h3>Certifications</h3>
+                <button class="add-btn">+ Add</button>
+            </div>
+
+            <div class="field">
+                <label>Certificate Name</label>
+                <input type="text" placeholder="Python Programming">
+            </div>
+
+            <div class="field">
+                <label>Issuing Organization</label>
+                <input type="text" placeholder="Organization Name">
+            </div>
+        </div>
+
+        <button class="save-btn">Save Resume</button>
+
+    </section>
+
+
+    <!-- RIGHT SIDE -->
+    <section class="preview-area">
+
+        <div class="preview-top">
+            <span>Resume Preview</span>
+            <span class="status">● Saved</span>
+        </div>
+
+        <div class="resume">
+
+            <div class="resume-header">
+                <h1>Your Name</h1>
+                <h2>Full Stack Developer</h2>
+
+                <p>
+                    example@gmail.com &nbsp; | &nbsp;
+                    +91 9876543210 &nbsp; | &nbsp;
+                    Bengaluru, India
+                </p>
+
+                <p>
+                    linkedin.com/in/username |
+                    github.com/username
+                </p>
+            </div>
+
+            <div class="resume-section">
+                <h3>PROFILE</h3>
+                <p>
+                    Motivated developer with a strong interest in software
+                    development and modern web technologies.
+                </p>
+            </div>
+
+            <div class="resume-section">
+                <h3>EDUCATION</h3>
+
+                <div class="resume-item">
+                    <div>
+                        <strong>B.E. Computer Science</strong>
+                        <p>College Name</p>
+                    </div>
+
+                    <span>2022 - 2026</span>
+                </div>
+
+                <p>CGPA: 8.5</p>
+            </div>
+
+            <div class="resume-section">
+                <h3>SKILLS</h3>
+
+                <p>
+                    C++ · JavaScript · Node.js · Express.js · MongoDB
+                </p>
+            </div>
+
+            <div class="resume-section">
+                <h3>EXPERIENCE</h3>
+
+                <div class="resume-item">
+                    <div>
+                        <strong>Software Developer Intern</strong>
+                        <p>Company Name</p>
+                    </div>
+
+                    <span>2025</span>
+                </div>
+
+                <p>
+                    Worked on web applications and implemented backend
+                    functionality using modern technologies.
+                </p>
+            </div>
+
+            <div class="resume-section">
+                <h3>PROJECTS</h3>
+
+                <strong>HireConnect</strong>
+
+                <p>
+                    Recruitment platform developed using Node.js,
+                    Express.js and MongoDB.
+                </p>
+            </div>
+
+            <div class="resume-section">
+                <h3>CERTIFICATIONS</h3>
+
+                <p>
+                    Python Programming — Organization Name
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+</div>
+
+</body>
+</html>

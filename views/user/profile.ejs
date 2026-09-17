@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Profile - HireConnect</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="user/userdashboard.css">
+</head>
+<body>
+ <%- include('../partials/navbar', { active: 'dashboard' }) %>
+
+  <main class="main-container">
+    <div class="page-header">
+      <h1 class="page-title">Developer Profile</h1>
+      <p style="color: var(--text-muted); font-size: 14px;">Manage your public profile, tech stack, and background details.</p>
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="content-card">
+        <form action="/user_dashboard/profile/update" method="POST" class="form-grid">
+          <div class="profile-avatar-upload">
+            <img src="<%= typeof user !== 'undefined' && user.avatar ? user.avatar : 'https://i.pravatar.cc/100?img=32' %>" alt="Profile Avatar" class="user-avatar" style="width: 80px; height: 80px;">
+            <button type="button" class="btn-secondary"><i class="fa-solid fa-camera"></i> Change Photo</button>
+          </div>
+
+          <div class="input-group-row">
+            <div class="input-field">
+              <label>Full Name</label>
+              <input type="text" name="name" value="<%= typeof user !== 'undefined' ? user.name : 'Vijay Kumbar' %>" required>
+            </div>
+            <div class="input-field">
+              <label>Email Address</label>
+              <input type="email" name="email" value="<%= typeof user !== 'undefined' ? user.email : 'vijay@sdmcet.ac.in' %>" required>
+            </div>
+          </div>
+
+          <div class="input-field">
+            <label>Headline / Short Bio</label>
+            <input type="text" name="headline" placeholder="Full Stack Web Developer | Node.js | Gemini AI">
+          </div>
+
+          <div class="input-field">
+            <label>Skills & Technologies (comma separated)</label>
+            <input type="text" name="skills" value="JavaScript, Node.js, Express, HTML/CSS, EJS, WebSockets, C++">
+          </div>
+
+          <button type="submit" class="btn-resume-builder" style="width: max-content; margin-top: 10px;">
+            <i class="fa-solid fa-floppy-disk"></i> Save Profile Updates
+          </button>
+        </form>
+      </div>
+
+      <div class="content-card">
+        <h2 class="card-title" style="font-size: 16px;">Social Links</h2>
+        <div class="input-field" style="margin-bottom: 12px;">
+          <label><i class="fa-brands fa-github"></i> GitHub</label>
+          <input type="url" placeholder="https://github.com/username">
+        </div>
+        <div class="input-field" style="margin-bottom: 12px;">
+          <label><i class="fa-brands fa-linkedin"></i> LinkedIn</label>
+          <input type="url" placeholder="https://linkedin.com/in/username">
+        </div>
+        <div class="input-field">
+          <label><i class="fa-solid fa-globe"></i> Portfolio / Website</label>
+          <input type="url" placeholder="https://yourportfolio.com">
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

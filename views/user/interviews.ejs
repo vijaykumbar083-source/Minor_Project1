@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interviews - HireConnect</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="user/userdashboard.css">
+</head>
+<body>
+ <%- include('../partials/navbar', { active: 'interviews' }) %>
+
+  <main class="main-container">
+    <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <h1 class="page-title">Interview Hub</h1>
+        <p style="color: var(--text-muted); font-size: 14px;">Manage scheduled recruiter rounds and launch AI practice sessions.</p>
+      </div>
+      <a href="/user_dashboard/interviews/mock" class="btn-resume-builder">
+        <i class="fa-solid fa-robot"></i> Start AI Mock Interview
+      </a>
+    </div>
+
+    <div class="dashboard-grid">
+      <!-- Left Column: Scheduled Interviews -->
+      <div class="content-card">
+        <h2 class="card-title">Scheduled Rounds</h2>
+        <div class="app-list">
+          <div class="app-item" style="padding: 16px;">
+            <div style="display: flex; gap: 14px; align-items: center;">
+              <div class="brand-icon" style="background: #EEF2FF; color: #4F46E5; font-size: 18px;">
+                <i class="fa-solid fa-video"></i>
+              </div>
+              <div>
+                <strong style="font-size: 15px; display: block;">Technical Round - Meridian Labs</strong>
+                <span style="font-size: 12px; color: var(--text-muted);">
+                  <i class="fa-regular fa-calendar"></i> Sep 24, 2026 • <i class="fa-regular fa-clock"></i> 3:00 PM IST
+                </span>
+              </div>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <span class="stat-tag tag-green">Confirmed</span>
+              <a href="#" class="btn-resume-builder" style="padding: 6px 12px; font-size: 12px;">
+                <i class="fa-solid fa-arrow-right-to-bracket"></i> Join Room
+              </a>
+            </div>
+          </div>
+
+          <div class="app-item" style="padding: 16px;">
+            <div style="display: flex; gap: 14px; align-items: center;">
+              <div class="brand-icon" style="background: #FEF3C7; color: #D97706; font-size: 18px;">
+                <i class="fa-solid fa-user-check"></i>
+              </div>
+              <div>
+                <strong style="font-size: 15px; display: block;">HR Screening - Apex AI Labs</strong>
+                <span style="font-size: 12px; color: var(--text-muted);">
+                  <i class="fa-regular fa-calendar"></i> Sep 28, 2026 • <i class="fa-regular fa-clock"></i> 11:30 AM IST
+                </span>
+              </div>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center;">
+              <span class="stat-tag tag-orange">Pending Link</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: AI Prep Summary & Quick Practice -->
+      <div style="display: flex; flex-direction: column; gap: 20px;">
+        <div class="content-card">
+          <h2 class="card-title" style="font-size: 16px;">AI Practice Metrics</h2>
+          <div style="display: flex; flex-direction: column; gap: 12px;">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 13px; color: var(--text-muted);">Completed Mocks</span>
+              <strong style="font-size: 14px;">12 Sessions</strong>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 13px; color: var(--text-muted);">Avg. Answer Readiness</span>
+              <span class="stat-tag tag-green">88% Score</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 13px; color: var(--text-muted);">Primary Target Skill</span>
+              <strong style="font-size: 13px; color: var(--primary);">Node.js & System Design</strong>
+            </div>
+          </div>
+        </div>
+
+        <div class="content-card" style="background: linear-gradient(135deg, #18181B 0%, #27272A 100%); color: white;">
+          <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 8px; color: #00EA64;">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> AI Dynamic Prep
+          </h3>
+          <p style="font-size: 12px; color: #A1A1AA; line-height: 1.5; margin-bottom: 14px;">
+            Practice real-time technical & behavioral questions based on your actual resume and selected job description.
+          </p>
+          <a href="/user_dashboard/interviews/mock" class="btn-resume-builder" style="background: #00EA64; color: #000; width: 100%; justify-content: center; font-weight: 800;">
+            Launch Practice Suite
+          </a>
+        </div>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
