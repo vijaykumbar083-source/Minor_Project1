@@ -5,6 +5,7 @@ const router = express.Router();
 const authController = require("../controller/auth/authController");
 const forgotPassword = require("../controller/auth/forgotPassword");
 const resetPassword = require("../controller/auth/resetPassword");
+const emailVerification = require("../controller/auth/emailVerification");
 
 
 // LOGIN
@@ -46,5 +47,21 @@ router.post(
     resetPassword.resetPassword
 );
 
+//Email Verifecation
+router.post(
+    "/send_verification",
+    emailVerification.sendVerificationOTP
+);
+
+router.get("/verify_email", (req, res) => {
+    res.render("auth/verify_email", {
+        email: req.query.email
+    });
+});
+
+router.post(
+    "/verify_email",
+    emailVerification.verifyOTP
+);
 
 module.exports = router;

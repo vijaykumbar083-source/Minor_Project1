@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Email - HireAI</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/email.css">
+</head>
+<body>
+
+    <div class="verify-card">
+        <div class="brand-badge">
+            <i class="fa-solid fa-shield-halved"></i>
+        </div>
+
+        <h2>Verify Your Email</h2>
+        <p>Enter the 6-digit OTP sent to <br><strong style="color: var(--text-main);"><%= email %></strong></p>
+
+        <form action="/verify_email" method="POST">
+            <input 
+                type="hidden" 
+                name="email" 
+                value="<%= email %>"
+            >
+
+            <div class="input-wrapper">
+                <input 
+                    type="text" 
+                    name="otp" 
+                    placeholder="000000" 
+                    maxlength="6" 
+                    pattern="\d{6}"
+                    autocomplete="off"
+                    required
+                >
+            </div>
+
+            <button type="submit">Verify Email</button>
+        </form>
+
+        <div class="resend-container">
+            <span>Didn't receive code?</span>
+            <a href="/resend_otp?email=<%= encodeURIComponent(email) %>">Resend OTP</a>
+        </div>
+    </div>
+
+</body>
+</html>

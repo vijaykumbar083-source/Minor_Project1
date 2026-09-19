@@ -1,6 +1,7 @@
 const User = require("../../models/usermodel");
 const bcrypt = require("bcrypt");   
-
+const { randomInt } = require("crypto");
+const sendEmail = require("../../utils/sendEmail");
 //login
 exports.login = (req, res) => {
     console.log("Login")
@@ -13,12 +14,10 @@ exports.loginPost = async (req, res) => {
 
         const { email, password } = req.body;
 
-        
         const user = await User.findOne({
             email: email.trim().toLowerCase()
         });
 
-        
         if (!user) {
             return res.send(`
                 <script>
@@ -33,7 +32,6 @@ exports.loginPost = async (req, res) => {
             user.password
         );
 
-    
         if (!isMatch) {
             return res.send(`
                 <script>
@@ -43,12 +41,21 @@ exports.loginPost = async (req, res) => {
             `);
         }
 
-        
+        // CHECK EMAIL VERIFICATION
+        if (!user.isEmailVerified) {
+            return res.send(`
+                <script>
+                    alert("Please verify your email first");
+                    window.location.href = "/verify_email?email=${encodeURIComponent(user.email)}";
+                </script>
+            `);
+        }
+
+        // CREATE SESSION
         req.session.userId = user._id;
         req.session.isLoggedIn = true;
         req.session.userType = user.userType;
 
-        
         if (user.userType === "user") {
             return res.redirect("/user_dashboard");
         }
@@ -76,7 +83,7 @@ exports.signupPost = async (req, res) => {
     try {
 
         const { firstName, lastName, email, password, userType } = req.body;
-         const cleanEmail = email.trim().toLowerCase();
+        const cleanEmail = email.trim().toLowerCase();
 
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -89,26 +96,36 @@ exports.signupPost = async (req, res) => {
             `);
         }
 
+        // Generate 6 digit OTP
+       const otp = randomInt(100000, 1000000).toString();
+
         const hashedPassword = await bcrypt.hash(password, 10);
 
         const newUser = new User({
             firstName: firstName,
             lastName: lastName,
-            email:cleanEmail,
+            email: cleanEmail,
             password: hashedPassword,
-            userType: userType
+            userType: userType,
+            emailVerificationOTP: otp,
+            emailVerificationExpires: new Date(Date.now() + 10 * 60 * 1000)
         });
 
         await newUser.save();
 
-        console.log("User saved successfully");
+        // Send OTP
+        await sendEmail(
+            cleanEmail,
+            "Verify your HireAI email",
+            `Your HireAI verification OTP is: ${otp}. This OTP is valid for 10 minutes.`
+        );
 
-        return res.send(`
-            <script>
-                alert("User saved successfully!");
-                window.location.href = "/login";
-            </script>
-        `);
+        console.log("User saved successfully");
+        console.log("Verification OTP sent");
+
+        return res.redirect(
+            `/verify_email?email=${encodeURIComponent(cleanEmail)}`
+        );
 
     } catch (error) {
 
