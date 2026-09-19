@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Interviews - HireConnect Recruiter</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/user/userdashboard.css">
+</head>
+<body>
+  <%- include('../partials/recruiter_navbar', { active: 'interviews' }) %>
+
+  <main class="main-container">
+    <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <h1 class="page-title">Interview Schedules</h1>
+        <p style="color: var(--text-muted); font-size: 14px;">Manage technical interviews, send invites, and view candidate evaluation notes.</p>
+      </div>
+      <button class="btn-resume-builder">
+        <i class="fa-solid fa-calendar-plus"></i> Schedule New Round
+      </button>
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="content-card">
+        <h2 class="card-title">Upcoming Sessions</h2>
+        <div class="app-list">
+          
+          <div class="app-item" style="padding: 16px;">
+            <div style="display: flex; gap: 14px; align-items: center;">
+              <img src="https://i.pravatar.cc/100?img=33" style="width: 42px; height: 42px; border-radius: 50%;">
+              <div>
+                <strong style="font-size: 15px; display: block;">Vijay Kumbar</strong>
+                <span style="font-size: 12px; color: var(--text-muted);">Full Stack Developer • Technical Round 1</span>
+                <span style="display: block; font-size: 12px; color: var(--primary); font-weight: 600; margin-top: 2px;">
+                  <i class="fa-regular fa-clock"></i> Today at 3:00 PM IST
+                </span>
+              </div>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <a href="#" class="btn-resume-builder" style="padding: 6px 12px; font-size: 12px; background: #2563EB;">
+                <i class="fa-solid fa-video"></i> Start Meeting
+              </a>
+              <button class="icon-btn" title="Reschedule"><i class="fa-solid fa-pen"></i></button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <div class="content-card">
+        <h2 class="card-title" style="font-size: 16px;">Quick Calendar Sync</h2>
+        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">Sync HireConnect interviews directly to Google Calendar or Outlook.</p>
+        <button class="btn-secondary" style="width: 100%; justify-content: center; gap: 8px;">
+          <i class="fa-brands fa-google"></i> Connect Google Calendar
+        </button>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

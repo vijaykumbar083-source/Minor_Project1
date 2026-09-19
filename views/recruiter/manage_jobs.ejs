@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Manage Jobs - HireConnect Recruiter</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/user/userdashboard.css">
+</head>
+<body>
+  <%- include('../partials/recruiter_navbar', { active: 'manage_jobs' }) %>
+
+  <main class="main-container">
+    <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <h1 class="page-title">Manage Job Listings</h1>
+        <p style="color: var(--text-muted); font-size: 14px;">Monitor active openings, track application pipelines, and update job details.</p>
+      </div>
+      <a href="/recruiter_dashboard/post_job" class="btn-resume-builder">
+        <i class="fa-solid fa-plus"></i> Post New Job
+      </a>
+    </div>
+
+    <div class="content-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Job Details</th>
+            <th>Location / Type</th>
+            <th>Applicants</th>
+            <th>AI Qualified</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <strong>Full Stack Web Developer</strong><br>
+              <span style="font-size: 12px; color: var(--text-muted);">Engineering • Posted 3 days ago</span>
+            </td>
+            <td>Remote</td>
+            <td><strong>48</strong> candidates</td>
+            <td><span class="stat-tag tag-green">12 Shortlisted</span></td>
+            <td><span class="status-badge badge-interview">Active</span></td>
+            <td>
+              <div style="display: flex; gap: 8px;">
+                <a href="/recruiter_dashboard/view_applicants" class="icon-btn" title="View Applicants"><i class="fa-solid fa-users"></i></a>
+                <button class="icon-btn" title="Edit Job"><i class="fa-solid fa-pen-to-square"></i></button>
+                <button class="icon-btn" title="Close Job"><i class="fa-solid fa-box-archive" style="color: var(--red-text);"></i></button>
+              </div>
+            </td>
+          </tr>
+
+          <tr>
+            <td>
+              <strong>Node.js Backend Specialist</strong><br>
+              <span style="font-size: 12px; color: var(--text-muted);">Backend Team • Posted 1 week ago</span>
+            </td>
+            <td>Hybrid (Bengaluru)</td>
+            <td><strong>31</strong> candidates</td>
+            <td><span class="stat-tag tag-green">8 Shortlisted</span></td>
+            <td><span class="status-badge badge-interview">Active</span></td>
+            <td>
+              <div style="display: flex; gap: 8px;">
+                <a href="/recruiter_dashboard/view_applicants" class="icon-btn" title="View Applicants"><i class="fa-solid fa-users"></i></a>
+                <button class="icon-btn" title="Edit Job"><i class="fa-solid fa-pen-to-square"></i></button>
+                <button class="icon-btn" title="Close Job"><i class="fa-solid fa-box-archive" style="color: var(--red-text);"></i></button>
+              </div>
+            </td>
+          </tr>
+
+          <tr>
+            <td>
+              <strong>AI / Machine Learning Engineer</strong><br>
+              <span style="font-size: 12px; color: var(--text-muted);">AI Labs • Posted 2 weeks ago</span>
+            </td>
+            <td>On-site</td>
+            <td><strong>63</strong> candidates</td>
+            <td><span class="stat-tag tag-green">18 Shortlisted</span></td>
+            <td><span class="status-badge badge-review">Draft / Paused</span></td>
+            <td>
+              <div style="display: flex; gap: 8px;">
+                <a href="/recruiter_dashboard/view_applicants" class="icon-btn" title="View Applicants"><i class="fa-solid fa-users"></i></a>
+                <button class="icon-btn" title="Edit Job"><i class="fa-solid fa-pen-to-square"></i></button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Post a Job - HireConnect Recruiter</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/user/userdashboard.css">
+</head>
+<body>
+  <%- include('../partials/recruiter_navbar', { active: 'manage_jobs' }) %>
+
+  <main class="main-container">
+    <div class="page-header">
+      <h1 class="page-title">Post a New Position</h1>
+      <p style="color: var(--text-muted); font-size: 14px;">Create job requirements to trigger AI ATS screening and candidate matching.</p>
+    </div>
+
+    <div class="content-card" style="max-width: 800px;">
+      <form action="/recruiter_dashboard/post_job" method="POST" class="form-grid">
+        
+        <div class="input-field">
+          <label>Job Title</label>
+          <input type="text" name="title" placeholder="e.g. Senior Full Stack Web Developer" required>
+        </div>
+
+        <div class="input-group-row">
+          <div class="input-field">
+            <label>Department</label>
+            <input type="text" name="department" placeholder="Engineering, AI Labs, Design" required>
+          </div>
+          <div class="input-field">
+            <label>Workplace Type</label>
+            <input type="text" name="locationType" placeholder="Remote / Hybrid / On-site" required>
+          </div>
+        </div>
+
+        <div class="input-group-row">
+          <div class="input-field">
+            <label>Salary Range</label>
+            <input type="text" name="salary" placeholder="₹12,00,000 - ₹18,00,000 / year">
+          </div>
+          <div class="input-field">
+            <label>Priority Tag</label>
+            <input type="text" name="priority" placeholder="Urgent Hiring, Standard, Normal">
+          </div>
+        </div>
+
+        <div class="input-field">
+          <label>Required Technical Skills (comma-separated for AI matching)</label>
+          <input type="text" name="skills" placeholder="Node.js, Express, JavaScript, EJS, WebSockets, Gemini AI" required>
+        </div>
+
+        <div class="input-field">
+          <label>Job Description & Responsibilities</label>
+          <textarea name="description" rows="6" placeholder="Describe the daily responsibilities, deliverables, and tech stack expectations..." required></textarea>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 10px;">
+          <button type="submit" class="btn-resume-builder">
+            <i class="fa-solid fa-paper-plane"></i> Publish Job Listing
+          </button>
+          <a href="/recruiter_dashboard/manage_jobs" class="btn-secondary" style="display: inline-flex; align-items: center; text-decoration: none;">Cancel</a>
+        </div>
+
+      </form>
+    </div>
+  </main>
+</body>
+</html>

@@ -11,7 +11,7 @@ exports.home = (req, res) => {
 exports.user_dashboard=(req,res)=>{
     console.log("user_dashboard");
     console.log(req.url,req.body);
-    res.render("user/userDashboard");
+    res.render("user/userDashboard", { active: "dashboard" });
 }
 
 //MY PROFILE

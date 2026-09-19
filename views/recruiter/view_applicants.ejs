@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Applicants - HireConnect Recruiter</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/user/userdashboard.css">
+</head>
+<body>
+  <%- include('../partials/recruiter_navbar', { active: 'applicants' }) %>
+
+  <main class="main-container">
+    <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+      <div>
+        <h1 class="page-title">Candidate Applicants</h1>
+        <p style="color: var(--text-muted); font-size: 14px;">Review candidate match scores, filter AI profiles, and schedule interview rounds.</p>
+      </div>
+      
+      <div style="display: flex; gap: 10px;">
+        <button class="btn-secondary"><i class="fa-solid fa-filter"></i> Filter by Score</button>
+        <button class="btn-secondary"><i class="fa-solid fa-download"></i> Export CSV</button>
+      </div>
+    </div>
+
+    <div class="content-card">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Candidate</th>
+            <th>Applied Role</th>
+            <th>AI Match Score</th>
+            <th>Key Skills</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <img src="https://i.pravatar.cc/100?img=33" style="width: 38px; height: 38px; border-radius: 50%;">
+                <div>
+                  <strong>Vijay Kumbar</strong><br>
+                  <span style="font-size: 11px; color: var(--text-muted);">vijay@sdmcet.ac.in</span>
+                </div>
+              </div>
+            </td>
+            <td>Full Stack Web Developer</td>
+            <td><span class="stat-tag tag-green" style="font-size: 12px; font-weight: 800;">95% Match</span></td>
+            <td><span style="font-size: 12px; color: var(--text-muted);">Node.js, Express, JavaScript, EJS</span></td>
+            <td><span class="status-badge badge-interview">Shortlisted</span></td>
+            <td>
+              <div style="display: flex; gap: 6px;">
+                <a href="/recruiter_dashboard/interview_schedule" class="btn-resume-builder" style="padding: 6px 12px; font-size: 12px; background: #16A34A;">
+                  <i class="fa-solid fa-calendar-check"></i> Schedule
+                </a>
+                <button class="icon-btn" title="Reject"><i class="fa-solid fa-xmark" style="color: var(--red-text);"></i></button>
+              </div>
+            </td>
+          </tr>
+
+          <tr>
+            <td>
+              <div style="display: flex; align-items: center; gap: 10px;">
+                <img src="https://i.pravatar.cc/100?img=47" style="width: 38px; height: 38px; border-radius: 50%;">
+                <div>
+                  <strong>Sarah Jenkins</strong><br>
+                  <span style="font-size: 11px; color: var(--text-muted);">sarah.j@gmail.com</span>
+                </div>
+              </div>
+            </td>
+            <td>AI / Machine Learning Engineer</td>
+            <td><span class="stat-tag tag-green" style="font-size: 12px; font-weight: 800;">91% Match</span></td>
+            <td><span style="font-size: 12px; color: var(--text-muted);">Python, Gemini AI, PyTorch</span></td>
+            <td><span class="status-badge badge-review">Under Review</span></td>
+            <td>
+              <div style="display: flex; gap: 6px;">
+                <a href="/recruiter_dashboard/interview_schedule" class="btn-resume-builder" style="padding: 6px 12px; font-size: 12px; background: #16A34A;">
+                  <i class="fa-solid fa-calendar-check"></i> Schedule
+                </a>
+                <button class="icon-btn" title="Reject"><i class="fa-solid fa-xmark" style="color: var(--red-text);"></i></button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </main>
+</body>
+</html>

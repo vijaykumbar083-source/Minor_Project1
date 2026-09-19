@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Company Profile - HireConnect Recruiter</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/user/userdashboard.css">
+</head>
+<body>
+  
+ <%- include('../partials/recruiter_navbar', { active: 'company' }) %>
+  <main class="main-container">
+    <div class="page-header">
+      <h1 class="page-title">Company Profile</h1>
+      <p style="color: var(--text-muted); font-size: 14px;">Update branding details visible to candidates browsing your job postings.</p>
+    </div>
+
+    <div class="content-card" style="max-width: 700px;">
+      <form action="/recruiter_dashboard/company_profile/update" method="POST" class="form-grid">
+        
+        <div class="profile-avatar-upload">
+          <div class="brand-icon" style="width: 64px; height: 64px; font-size: 28px;">H</div>
+          <button type="button" class="btn-secondary"><i class="fa-solid fa-camera"></i> Change Company Logo</button>
+        </div>
+
+        <div class="input-field">
+          <label>Company Name</label>
+          <input type="text" name="companyName" value="HireConnect Tech Solutions" required>
+        </div>
+
+        <div class="input-group-row">
+          <div class="input-field">
+            <label>Industry</label>
+            <input type="text" name="industry" value="Software & Artificial Intelligence">
+          </div>
+          <div class="input-field">
+            <label>Company Size</label>
+            <input type="text" name="companySize" value="50 - 200 Employees">
+          </div>
+        </div>
+
+        <div class="input-field">
+          <label>Official Website</label>
+          <input type="url" name="website" value="https://hireconnect.ai">
+        </div>
+
+        <div class="input-field">
+          <label>About Company</label>
+          <textarea name="about" rows="4">Building next-generation recruitment platforms using dynamic AI scoring and full-stack web technologies.</textarea>
+        </div>
+
+        <button type="submit" class="btn-resume-builder" style="width: max-content;">
+          <i class="fa-solid fa-floppy-disk"></i> Save Profile Details
+        </button>
+
+      </form>
+    </div>
+  </main>
+</body>
+</html>
