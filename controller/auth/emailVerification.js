@@ -27,8 +27,8 @@ exports.sendVerificationOTP = async (req, res) => {
 
         await sendEmail(
             email,
-            "Verify your HireAI email",
-            `Your HireAI verification OTP is: ${otp}. It is valid for 10 minutes.`
+            "Verify your HireConnect email",
+            `Your HireConnect verification OTP is: ${otp}. It is valid for 10 minutes.`
         );
 
         res.redirect(`/verify_email?email=${encodeURIComponent(email)}`);

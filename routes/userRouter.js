@@ -18,7 +18,8 @@ router.get("/resume", isUser, Controller.getResume);
 
 //RESUME BUILDER
 router.get("/builder", isUser, Controller.getResumeBuilder);
-
+router.get("/api/resume", isUser, Controller.loadResume);
+router.put("/api/resume", isUser, Controller.saveResume);
 //JOBS
 router.get("/jobs", isUser, Controller.getJobs);
 

@@ -21,7 +21,7 @@ async function sendEmail(to, subject, html) {
     const mailOptions = {
 
         from:
-            `"HireAI Platform" <${process.env.EMAIL_USER}>`,
+            `"HireConnect" <${process.env.EMAIL_USER}>`,
 
         to: to,
 

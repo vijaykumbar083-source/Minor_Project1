@@ -116,8 +116,8 @@ exports.signupPost = async (req, res) => {
         // Send OTP
         await sendEmail(
             cleanEmail,
-            "Verify your HireAI email",
-            `Your HireAI verification OTP is: ${otp}. This OTP is valid for 10 minutes.`
+            "Verify your HireConnect email",
+            `Your HireConnect verification OTP is: ${otp}. This OTP is valid for 10 minutes.`
         );
 
         console.log("User saved successfully");
@@ -129,10 +129,14 @@ exports.signupPost = async (req, res) => {
 
     } catch (error) {
 
-        console.log("Signup Error:", error);
+    console.log("Signup Error:", error);
 
-        return res.status(500).send("Error creating user");
+    if (error.code === 11000) {
+        return res.status(400).send("User already exists");
     }
+
+    return res.status(500).send("Error creating user");
+}
 };
 
 //logout

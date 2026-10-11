@@ -48,7 +48,7 @@ exports.forgotPassword = async (req, res) => {
 
             user.email,
 
-            "Hiring Platform - Reset Password",
+            "HireConnect - Reset Password",
 
             `
             <div style="
@@ -60,7 +60,7 @@ exports.forgotPassword = async (req, res) => {
                 border-radius: 10px;
             ">
 
-                <h2>Reset Your Hiring platformPassword</h2>
+                <h2>Reset Your HireConnect Password</h2>
 
                 <p>
                     We received a request to reset your password.
@@ -101,7 +101,7 @@ exports.forgotPassword = async (req, res) => {
                     font-size: 12px;
                     color: #777;
                 ">
-                    Hiring Platform
+                    HireConnect 
                 </p>
 
             </div>

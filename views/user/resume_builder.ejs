@@ -1,330 +1,425 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Resume Builder</title>
+    <title>Resume Builder - HireConnect</title>
     <link rel="stylesheet" href="/user/resume_builder.css">
 </head>
 
 <body>
-    
-
-<header class="topbar">
-    <div class="logo">
-        <span>H</span> HireConnect
-    </div>
-
-    <div class="top-actions">
-        <button class="btn-outline">Preview</button>
-        <button class="btn-primary">Download PDF</button>
-    </div>
-</header>
-
-<div class="builder">
-
-    <!-- LEFT SIDE -->
-    <section class="editor">
-
-        <div class="editor-header">
-            <h2>Resume Builder</h2>
-            <p>Enter your details manually</p>
+    <header class="topbar">
+        <div class="logo"><span>H</span> HireConnect</div>
+        <div class="top-actions">
+            <button type="button" class="btn-outline" id="previewBtn">Preview</button>
+            <button type="button" class="btn-primary" id="downloadPdfBtn">Download PDF</button>
         </div>
+    </header>
 
-        <!-- PERSONAL INFORMATION -->
-        <div class="form-card">
-            <h3>Personal Information</h3>
+    <main class="builder">
+        <!-- LEFT: FORM -->
+        <section class="editor">
+            <div class="editor-header">
+                <h2>Resume Builder</h2>
+                <p>Enter your details manually</p>
+            </div>
 
-            <div class="row">
-                <div class="field">
-                    <label>First Name</label>
-                    <input type="text" placeholder="Enter first name">
+            <div class="form-card">
+                <h3>Personal Information</h3>
+                <div class="row">
+                    <div class="field">
+                        <label for="firstName">First Name</label>
+                        <input id="firstName" type="text" placeholder="First name">
+                    </div>
+                    <div class="field">
+                        <label for="lastName">Last Name</label>
+                        <input id="lastName" type="text" placeholder="Last name">
+                    </div>
                 </div>
-
                 <div class="field">
-                    <label>Last Name</label>
-                    <input type="text" placeholder="Enter last name">
+                    <label for="professionalTitle">Professional Title</label>
+                    <input id="professionalTitle" type="text" placeholder="Software Developer">
+                </div>
+                <div class="row">
+                    <div class="field">
+                        <label for="email">Email</label>
+                        <input id="email" type="email" placeholder="example@gmail.com">
+                    </div>
+                    <div class="field">
+                        <label for="phone">Phone</label>
+                        <input id="phone" type="text" placeholder="+91 9876543210">
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="location">Location</label>
+                    <input id="location" type="text" placeholder="Bengaluru, India">
+                </div>
+                <div class="field">
+                    <label for="linkedin">LinkedIn</label>
+                    <input id="linkedin" type="text" placeholder="linkedin.com/in/username">
+                </div>
+                <div class="field">
+                    <label for="github">GitHub</label>
+                    <input id="github" type="text" placeholder="github.com/username">
                 </div>
             </div>
 
-            <div class="field">
-                <label>Professional Title</label>
-                <input type="text" placeholder="e.g. Full Stack Developer">
-            </div>
-
-            <div class="row">
+            <div class="form-card">
+                <h3>Professional Summary</h3>
                 <div class="field">
-                    <label>Email</label>
-                    <input type="email" placeholder="example@gmail.com">
-                </div>
-
-                <div class="field">
-                    <label>Phone</label>
-                    <input type="text" placeholder="+91 9876543210">
+                    <label for="summary">Summary</label>
+                    <textarea id="summary" placeholder="Write a short professional summary"></textarea>
                 </div>
             </div>
 
-            <div class="field">
-                <label>Location</label>
-                <input type="text" placeholder="Bengaluru, India">
-            </div>
-
-            <div class="field">
-                <label>LinkedIn</label>
-                <input type="text" placeholder="linkedin.com/in/username">
-            </div>
-
-            <div class="field">
-                <label>GitHub</label>
-                <input type="text" placeholder="github.com/username">
-            </div>
-        </div>
-
-
-        <!-- SUMMARY -->
-        <div class="form-card">
-            <h3>Professional Summary</h3>
-
-            <div class="field">
-                <label>Summary</label>
-                <textarea rows="5"
-                    placeholder="Write a short professional summary..."></textarea>
-            </div>
-        </div>
-
-
-        <!-- EDUCATION -->
-        <div class="form-card">
-            <div class="section-head">
+            <div class="form-card">
                 <h3>Education</h3>
-                <button class="add-btn">+ Add</button>
-            </div>
-
-            <div class="field">
-                <label>Degree</label>
-                <input type="text" placeholder="B.E. Computer Science">
-            </div>
-
-            <div class="field">
-                <label>College / University</label>
-                <input type="text" placeholder="College Name">
-            </div>
-
-            <div class="row">
                 <div class="field">
-                    <label>Start Year</label>
-                    <input type="text" placeholder="2022">
+                    <label for="degree">Degree</label>
+                    <input id="degree" type="text" placeholder="B.E. Computer Science">
                 </div>
-
                 <div class="field">
-                    <label>End Year</label>
-                    <input type="text" placeholder="2026">
+                    <label for="college">College / University</label>
+                    <input id="college" type="text" placeholder="College name">
+                </div>
+                <div class="row">
+                    <div class="field">
+                        <label for="educationYear">Year</label>
+                        <input id="educationYear" type="text" placeholder="2024 - 2028">
+                    </div>
+                    <div class="field">
+                        <label for="cgpa">CGPA / Percentage</label>
+                        <input id="cgpa" type="text" placeholder="7.56 CGPA">
+                    </div>
                 </div>
             </div>
 
-            <div class="field">
-                <label>Percentage / CGPA</label>
-                <input type="text" placeholder="8.5 CGPA">
+            <div class="form-card">
+                <h3>Skills</h3>
+                <div class="field">
+                    <label for="skills">Skills (separate with commas)</label>
+                    <textarea id="skills" placeholder="C++, JavaScript, Node.js, Express.js, MongoDB"></textarea>
+                </div>
             </div>
-        </div>
 
-
-        <!-- SKILLS -->
-        <div class="form-card">
-            <h3>Skills</h3>
-
-            <div class="field">
-                <label>Technical Skills</label>
-                <textarea rows="4"
-                    placeholder="C++, JavaScript, Node.js, Express.js, MongoDB..."></textarea>
-            </div>
-        </div>
-
-
-        <!-- EXPERIENCE -->
-        <div class="form-card">
-            <div class="section-head">
+            <!-- EXPERIENCE: ENTRIES APPEAR WHEN ADD IS CLICKED -->
+            <div class="form-card">
                 <h3>Experience</h3>
-                <button class="add-btn">+ Add</button>
+                <div id="experienceList"></div>
+                <button type="button" class="btn-outline" id="addExperienceBtn">
+                    + Add Experience
+                </button>
             </div>
 
-            <div class="field">
-                <label>Job Title</label>
-                <input type="text" placeholder="Software Developer Intern">
-            </div>
-
-            <div class="field">
-                <label>Company</label>
-                <input type="text" placeholder="Company Name">
-            </div>
-
-            <div class="row">
-                <div class="field">
-                    <label>Start Date</label>
-                    <input type="text" placeholder="June 2025">
-                </div>
-
-                <div class="field">
-                    <label>End Date</label>
-                    <input type="text" placeholder="August 2025">
-                </div>
-            </div>
-
-            <div class="field">
-                <label>Description</label>
-                <textarea rows="4"
-                    placeholder="Describe your responsibilities and achievements..."></textarea>
-            </div>
-        </div>
-
-
-        <!-- PROJECTS -->
-        <div class="form-card">
-            <div class="section-head">
+            <!-- PROJECTS: ENTRIES APPEAR WHEN ADD IS CLICKED -->
+            <div class="form-card">
                 <h3>Projects</h3>
-                <button class="add-btn">+ Add</button>
+                <div id="projectsList"></div>
+                <button type="button" class="btn-outline" id="addProjectBtn">
+                    + Add Project
+                </button>
             </div>
 
-            <div class="field">
-                <label>Project Name</label>
-                <input type="text" placeholder="HireConnect">
-            </div>
-
-            <div class="field">
-                <label>Technologies</label>
-                <input type="text" placeholder="Node.js, Express, MongoDB">
-            </div>
-
-            <div class="field">
-                <label>Project Description</label>
-                <textarea rows="4"
-                    placeholder="Describe your project..."></textarea>
-            </div>
-        </div>
-
-
-        <!-- CERTIFICATIONS -->
-        <div class="form-card">
-            <div class="section-head">
+            <div class="form-card">
                 <h3>Certifications</h3>
-                <button class="add-btn">+ Add</button>
-            </div>
-
-            <div class="field">
-                <label>Certificate Name</label>
-                <input type="text" placeholder="Python Programming">
-            </div>
-
-            <div class="field">
-                <label>Issuing Organization</label>
-                <input type="text" placeholder="Organization Name">
-            </div>
-        </div>
-
-        <button class="save-btn">Save Resume</button>
-
-    </section>
-
-
-    <!-- RIGHT SIDE -->
-    <section class="preview-area">
-
-        <div class="preview-top">
-            <span>Resume Preview</span>
-            <span class="status">● Saved</span>
-        </div>
-
-        <div class="resume">
-
-            <div class="resume-header">
-                <h1>Your Name</h1>
-                <h2>Full Stack Developer</h2>
-
-                <p>
-                    example@gmail.com &nbsp; | &nbsp;
-                    +91 9876543210 &nbsp; | &nbsp;
-                    Bengaluru, India
-                </p>
-
-                <p>
-                    linkedin.com/in/username |
-                    github.com/username
-                </p>
-            </div>
-
-            <div class="resume-section">
-                <h3>PROFILE</h3>
-                <p>
-                    Motivated developer with a strong interest in software
-                    development and modern web technologies.
-                </p>
-            </div>
-
-            <div class="resume-section">
-                <h3>EDUCATION</h3>
-
-                <div class="resume-item">
-                    <div>
-                        <strong>B.E. Computer Science</strong>
-                        <p>College Name</p>
-                    </div>
-
-                    <span>2022 - 2026</span>
+                <div class="field">
+                    <label for="certifications">Certification Details</label>
+                    <textarea id="certifications" placeholder="Certification — Organization"></textarea>
                 </div>
-
-                <p>CGPA: 8.5</p>
             </div>
 
-            <div class="resume-section">
-                <h3>SKILLS</h3>
+            <button type="button" class="btn-primary save-btn" id="saveResumeBtn">
+                Save Resume
+            </button>
+            <p class="status" id="saveStatus" aria-live="polite"></p>
+        </section>
 
-                <p>
-                    C++ · JavaScript · Node.js · Express.js · MongoDB
-                </p>
+        <!-- RIGHT: RESUME PREVIEW -->
+        <section class="preview-area" id="previewArea">
+            <div class="preview-top">
+                <span>Resume Preview</span>
+                <span>Live Preview</span>
             </div>
 
-            <div class="resume-section">
-                <h3>EXPERIENCE</h3>
+            <article class="resume" id="resumePreview">
+                <header class="resume-header">
+                    <h1 id="previewName">Your Name</h1>
+                    <h2 id="previewTitle">Professional Title</h2>
+                    <p id="previewContact"></p>
+                    <p id="previewLinks"></p>
+                </header>
 
-                <div class="resume-item">
-                    <div>
-                        <strong>Software Developer Intern</strong>
-                        <p>Company Name</p>
-                    </div>
+                <section class="resume-section">
+                    <h3>PROFILE</h3>
+                    <p id="previewSummary"></p>
+                </section>
 
-                    <span>2025</span>
-                </div>
+                <section class="resume-section">
+                    <h3>EDUCATION</h3>
+                    <div id="previewEducation"></div>
+                </section>
 
-                <p>
-                    Worked on web applications and implemented backend
-                    functionality using modern technologies.
-                </p>
-            </div>
+                <section class="resume-section">
+                    <h3>SKILLS</h3>
+                    <p id="previewSkills"></p>
+                </section>
 
-            <div class="resume-section">
-                <h3>PROJECTS</h3>
+                <section class="resume-section">
+                    <h3>EXPERIENCE</h3>
+                    <div id="previewExperience"></div>
+                </section>
 
-                <strong>HireConnect</strong>
+                <section class="resume-section">
+                    <h3>PROJECTS</h3>
+                    <div id="previewProjects"></div>
+                </section>
 
-                <p>
-                    Recruitment platform developed using Node.js,
-                    Express.js and MongoDB.
-                </p>
-            </div>
+                <section class="resume-section">
+                    <h3>CERTIFICATIONS</h3>
+                    <div id="previewCertifications"></div>
+                </section>
+            </article>
+        </section>
+    </main>
 
-            <div class="resume-section">
-                <h3>CERTIFICATIONS</h3>
+    <!-- Self-contained JavaScript so the Add buttons don't depend on an
+         external JS file loading successfully. -->
+    <script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const $ = id => document.getElementById(id);
+        const val = id => $(id)?.value.trim() || "";
 
-                <p>
-                    Python Programming — Organization Name
-                </p>
-            </div>
+        function text(parent, tag, content) {
+            const el = document.createElement(tag);
+            el.textContent = content || "";
+            parent.appendChild(el);
+            return el;
+        }
 
-        </div>
+        function createEntry(type, data = {}) {
+            const container = $(type === "experience" ? "experienceList" : "projectsList");
+            if (!container) return;
 
-    </section>
+            const entry = document.createElement("div");
+            entry.className = "repeat-entry";
 
-</div>
+            const fields = type === "experience"
+                ? [
+                    ["Job Title", "title"],
+                    ["Company", "company"],
+                    ["Duration", "duration"],
+                    ["Description", "description", "textarea"]
+                ]
+                : [
+                    ["Project Name", "name"],
+                    ["Technologies Used", "technologies"],
+                    ["Description", "description", "textarea"]
+                ];
 
+            fields.forEach(([caption, key, kind]) => {
+                const label = text(entry, "label", caption);
+                const input = document.createElement(kind === "textarea" ? "textarea" : "input");
+                if (kind !== "textarea") input.type = "text";
+                input.dataset.field = key;
+                input.placeholder = "Enter " + caption.toLowerCase();
+                input.value = data[key] || "";
+                label.appendChild(input);
+            });
+
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "btn-outline remove-entry";
+            remove.textContent = "Remove";
+            remove.addEventListener("click", () => {
+                entry.remove();
+                updatePreview();
+            });
+
+            entry.appendChild(remove);
+            container.appendChild(entry);
+            entry.addEventListener("input", updatePreview);
+            updatePreview();
+        }
+
+        function entries(type) {
+            const container = $(type === "experience" ? "experienceList" : "projectsList");
+            return [...(container?.querySelectorAll(".repeat-entry") || [])].map(entry => {
+                const result = {};
+                entry.querySelectorAll("[data-field]").forEach(input => {
+                    result[input.dataset.field] = input.value.trim();
+                });
+                return result;
+            });
+        }
+
+        function renderItem(container, title, subtitle, dates, description) {
+            const item = document.createElement("div");
+            item.className = "resume-item";
+            if (title) text(item, "strong", title);
+            if (subtitle) text(item, "p", subtitle);
+            if (dates) text(item, "p", dates);
+            if (description) text(item, "p", description);
+            container.appendChild(item);
+        }
+
+        function updatePreview() {
+            const fullName = [val("firstName"), val("lastName")].filter(Boolean).join(" ");
+            $("previewName").textContent = fullName || "Your Name";
+            $("previewTitle").textContent = val("professionalTitle") || "Professional Title";
+            $("previewContact").textContent = [val("email"), val("phone"), val("location")].filter(Boolean).join(" | ");
+            $("previewLinks").textContent = [val("linkedin"), val("github")].filter(Boolean).join(" | ");
+            $("previewSummary").textContent = val("summary");
+            $("previewSkills").textContent = val("skills").split(",").map(s => s.trim()).filter(Boolean).join(" · ");
+
+            const education = $("previewEducation");
+            education.replaceChildren();
+            if ([val("degree"), val("college"), val("educationYear"), val("cgpa")].some(Boolean)) {
+                renderItem(education, val("degree"), val("college"), val("educationYear"),
+                    val("cgpa") ? "CGPA / Percentage: " + val("cgpa") : "");
+            }
+
+            const experience = $("previewExperience");
+            experience.replaceChildren();
+            entries("experience").forEach(item => {
+                if (Object.values(item).some(Boolean)) {
+                    renderItem(experience, item.title, item.company, item.duration, item.description);
+                }
+            });
+
+            const projects = $("previewProjects");
+            projects.replaceChildren();
+            entries("project").forEach(item => {
+                if (Object.values(item).some(Boolean)) {
+                    renderItem(projects, item.name,
+                        item.technologies ? "Technologies: " + item.technologies : "",
+                        "", item.description);
+                }
+            });
+
+            const certifications = $("previewCertifications");
+            certifications.replaceChildren();
+            if (val("certifications")) text(certifications, "p", val("certifications"));
+        }
+
+        function collectResume() {
+            return {
+                personal: {
+                    firstName: val("firstName"),
+                    lastName: val("lastName"),
+                    title: val("professionalTitle"),
+                    email: val("email"),
+                    phone: val("phone"),
+                    location: val("location"),
+                    linkedin: val("linkedin"),
+                    github: val("github")
+                },
+                summary: val("summary"),
+                education: [{
+                    degree: val("degree"),
+                    institution: val("college"),
+                    startYear: val("educationYear"),
+                    endYear: "",
+                    grade: val("cgpa")
+                }],
+                skills: val("skills").split(",").map(s => s.trim()).filter(Boolean),
+                experience: entries("experience"),
+                projects: entries("project"),
+                certifications: val("certifications")
+                    ? [{ name: val("certifications"), organization: "" }] : []
+            };
+        }
+
+        function restoreResume(data) {
+            if (!data) return;
+            const p = data.personal || {};
+            const fields = {
+                firstName: p.firstName,
+                lastName: p.lastName,
+                professionalTitle: p.title,
+                email: p.email,
+                phone: p.phone,
+                location: p.location,
+                linkedin: p.linkedin,
+                github: p.github,
+                summary: data.summary,
+                degree: data.education?.[0]?.degree,
+                college: data.education?.[0]?.institution,
+                educationYear: data.education?.[0]?.startYear,
+                cgpa: data.education?.[0]?.grade,
+                skills: Array.isArray(data.skills) ? data.skills.join(", ") : "",
+                certifications: Array.isArray(data.certifications)
+                    ? data.certifications.map(c => [c.name, c.organization].filter(Boolean).join(" — ")).join("\n")
+                    : ""
+            };
+
+            Object.entries(fields).forEach(([id, v]) => {
+                if ($(id)) $(id).value = v || "";
+            });
+
+            $("experienceList").replaceChildren();
+            $("projectsList").replaceChildren();
+
+            (data.experience || []).forEach(item => createEntry("experience", {
+                title: item.title,
+                company: item.company,
+                duration: item.duration || [item.startDate, item.endDate].filter(Boolean).join(" - "),
+                description: item.description
+            }));
+
+            (data.projects || []).forEach(item => createEntry("project", item));
+            updatePreview();
+        }
+
+        $("addExperienceBtn").addEventListener("click", () => createEntry("experience"));
+        $("addProjectBtn").addEventListener("click", () => createEntry("project"));
+
+        document.querySelector(".editor").addEventListener("input", updatePreview);
+
+        $("previewBtn").addEventListener("click", () => {
+            updatePreview();
+            $("previewArea").scrollIntoView({ behavior: "smooth", block: "start" });
+        });
+
+        $("downloadPdfBtn").addEventListener("click", () => {
+            updatePreview();
+            window.print();
+        });
+
+        $("saveResumeBtn").addEventListener("click", async () => {
+            $("saveStatus").textContent = "Saving...";
+            try {
+                const response = await fetch("/api/resume", {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(collectResume())
+                });
+                const result = await response.json();
+                if (!response.ok || !result.success) {
+                    throw new Error(result.message || "Save failed");
+                }
+                $("saveStatus").textContent = "Resume saved successfully";
+            } catch (error) {
+                console.error("Save resume error:", error);
+                $("saveStatus").textContent = "Save failed. Check login and API route.";
+            }
+        });
+
+        async function loadResume() {
+            try {
+                const response = await fetch("/api/resume");
+                const result = await response.json();
+                if (!response.ok || !result.success) throw new Error("Load failed");
+                if (result.resume) restoreResume(result.resume);
+            } catch (error) {
+                console.error("Load resume error:", error);
+            }
+            updatePreview();
+        }
+
+        updatePreview();
+        loadResume();
+    });
+    </script>
 </body>
 </html>
