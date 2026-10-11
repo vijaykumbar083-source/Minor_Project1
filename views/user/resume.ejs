@@ -1,56 +1,354 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Resumes - HireConnect</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="user/userdashboard.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Resume Management - HireConnect</title>
+
+    <link rel="stylesheet" href="/user/userdashboard.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.7.2/css/all.min.css">
+
+    <style>
+        .resume-section {
+            margin-bottom: 24px;
+        }
+
+        /* Latest Resume */
+        .resume-box {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            flex-wrap: wrap;
+            padding: 22px;
+            background: #fff;
+            border-radius: 12px;
+        }
+
+        .resume-icon {
+            font-size: 42px;
+            color: #ff5a1f;
+        }
+
+        .resume-info {
+            flex: 1;
+            min-width: 180px;
+            overflow-wrap: anywhere;
+        }
+
+        .resume-info p,
+        .resume-meta {
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        .action-buttons,
+        .resume-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Upload Area */
+        .upload-area {
+            margin-top: 20px;
+            padding: 24px 16px;
+            text-align: center;
+            border: 2px dashed var(--primary);
+            border-radius: 12px;
+            transition: background 0.2s ease;
+        }
+
+        .upload-area.drag-over {
+            background: rgba(255, 90, 31, 0.08);
+        }
+
+        #resumeUpload {
+            display: none;
+        }
+
+        #selectedFileName,
+        #uploadMessage {
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        #uploadMessage {
+            margin-bottom: 0;
+        }
+
+        .upload-area button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Saved Resume Versions */
+        .resume-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 16px;
+            margin-top: 18px;
+        }
+
+        .resume-item {
+            min-width: 0;
+            padding: 18px;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            transition: border-color 0.2s ease,
+                        box-shadow 0.2s ease;
+        }
+
+        .resume-item:hover {
+            border-color: #ff5a1f;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
+        }
+
+        .resume-name {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .resume-name i {
+            margin-top: 3px;
+            color: #ff5a1f;
+            flex-shrink: 0;
+        }
+
+        .resume-meta {
+            margin: 10px 0 0;
+            line-height: 1.6;
+        }
+
+        .resume-actions {
+            margin-top: 16px;
+        }
+
+        .resume-actions a,
+        .resume-actions button {
+            display: inline-flex;
+            justify-content: center;
+            align-items: center;
+            gap: 7px;
+            text-decoration: none;
+        }
+
+        .resume-actions button {
+            border: 0;
+            cursor: pointer;
+        }
+
+        .resume-actions button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .empty-state {
+            color: var(--text-muted);
+            font-size: 14px;
+            grid-column: 1 / -1;
+        }
+
+        @media (max-width: 600px) {
+            .resume-box {
+                align-items: flex-start;
+                padding: 16px;
+                gap: 14px;
+            }
+
+            .resume-list {
+                grid-template-columns: 1fr;
+            }
+
+            .resume-actions a,
+            .resume-actions button {
+                flex: 1;
+            }
+        }
+    </style>
 </head>
+
 <body>
-  <%- include('../partials/navbar', { active: 'resume' }) %>
 
-  <main class="main-container">
-    <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
-      <div>
-        <h1 class="page-title">Resume Management</h1>
-        <p style="color: var(--text-muted); font-size: 14px;">Upload external resumes or build ATS-optimized resumes using HireConnect AI.</p>
-      </div>
-      <a href="/user_dashboard/resume/builder" class="btn-resume-builder">
-        <i class="fa-solid fa-wand-magic-sparkles"></i> Build New Resume
-      </a>
-    </div>
+    <!-- Navigation -->
+    <%- include('../partials/navbar', { active: 'resume' }) %>
 
-    <div class="dashboard-grid">
-      <div class="content-card">
-        <h2 class="card-title">Saved Resume Versions</h2>
-        <div class="app-list">
-          <div class="app-item">
-            <div style="display: flex; gap: 12px; align-items: center;">
-              <i class="fa-solid fa-file-pdf" style="font-size: 32px; color: #DC2626;"></i>
-              <div>
-                <strong style="font-size: 14px; display: block;">Full_Stack_Software_Engineer_2026.pdf</strong>
-                <span style="font-size: 12px; color: var(--text-muted);">Updated 2 days ago • AI Match Score: 88%</span>
-              </div>
+    <main class="main-container">
+
+        <!-- Page Header -->
+        <div class="page-header"
+             style="display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;">
+
+            <div>
+                <h1 class="page-title">Resume Management</h1>
+
+                <p style="color:var(--text-muted);font-size:14px;">
+                    Upload, manage, and download your resumes in one place.
+                </p>
             </div>
-            <div style="display: flex; gap: 8px;">
-              <button class="icon-btn" title="Download"><i class="fa-solid fa-download"></i></button>
-              <button class="icon-btn" title="Delete"><i class="fa-solid fa-trash" style="color: var(--red-text);"></i></button>
-            </div>
-          </div>
-        </div>
-      </div>
 
-      <div class="content-card">
-        <h2 class="card-title" style="font-size: 16px;">Upload Custom Resume</h2>
-        <div class="drag-drop-area">
-          <i class="fa-solid fa-cloud-arrow-up" style="font-size: 36px; color: var(--primary);"></i>
-          <p style="font-size: 13px; margin-top: 8px;">Drag & drop your PDF or DOCX file here</p>
-          <input type="file" accept=".pdf,.docx" style="display: none;" id="resumeUpload">
-          <label for="resumeUpload" class="btn-secondary" style="margin-top: 12px; cursor: pointer;">Browse Files</label>
+            <a href="/builder" class="btn-resume-builder">
+                <i class="fa-solid fa-file-circle-plus"></i>
+                Build New Resume
+            </a>
         </div>
-      </div>
-    </div>
-  </main>
+
+        <!-- Manage Resume -->
+        <section class="resume-section content-card">
+
+            <h2 class="card-title">Manage Resume</h2>
+
+            <div class="resume-box">
+
+                <i class="fa-solid fa-file-pdf resume-icon"></i>
+
+                <div class="resume-info">
+
+                    <% if (resume) { %>
+
+                        <h3><%= resume.fileName %></h3>
+
+                        <p>
+                            <i class="fa-regular fa-calendar"></i>
+                            Uploaded on:
+                            <%= new Date(resume.createdAt).toLocaleDateString("en-IN", {
+                                day: "2-digit",
+                                month: "short",
+                                year: "numeric"
+                            }) %>
+
+                            &nbsp;·&nbsp;
+
+                            <i class="fa-solid fa-file"></i>
+                            Size:
+                            <%= (resume.fileSize / (1024 * 1024)).toFixed(2) %> MB
+                        </p>
+
+                    <% } else { %>
+
+                        <h3>No Resume Uploaded</h3>
+
+                        <p>
+                            Upload your PDF resume to get started.
+                        </p>
+
+                    <% } %>
+
+                </div>
+
+                <% if (resume) { %>
+
+                    <div class="action-buttons">
+
+                        <a class="btn-secondary"
+                           href="/api/resumes/<%= resume._id %>/download">
+
+                            <i class="fa-solid fa-download"></i>
+                            Download
+
+                        </a>
+
+                    </div>
+
+                <% } %>
+
+            </div>
+
+            <!-- Upload Resume -->
+            <form id="resumeUploadForm" enctype="multipart/form-data">
+
+                <div class="upload-area" id="dragDropArea">
+
+                    <i class="fa-solid fa-cloud-arrow-up"
+                       style="font-size:34px;color:var(--primary);"></i>
+
+                    <h3>Upload Your Resume</h3>
+
+                    <p>Drag and drop your PDF resume here</p>
+
+                    <p class="empty-state">
+                        PDF only · Maximum file size: 5 MB
+                    </p>
+
+                    <input
+                        type="file"
+                        id="resumeUpload"
+                        name="resume"
+                        accept=".pdf,application/pdf"
+                        required
+                    >
+
+                    <label
+                        for="resumeUpload"
+                        class="btn-secondary"
+                        style="display:inline-block;margin-top:10px;cursor:pointer;"
+                    >
+                        <i class="fa-solid fa-folder-open"></i>
+                        Browse Files
+                    </label>
+
+                    <p id="selectedFileName" aria-live="polite">
+                        No file selected
+                    </p>
+
+                    <button
+                        type="submit"
+                        id="uploadResumeButton"
+                        class="btn-resume-builder"
+                    >
+                        <i class="fa-solid fa-upload"></i>
+                        Upload Resume
+                    </button>
+
+                    <p
+                        id="uploadMessage"
+                        role="status"
+                        aria-live="polite"
+                    ></p>
+
+                </div>
+
+            </form>
+
+        </section>
+
+        <!-- Saved Resume Versions -->
+        <section class="content-card resume-section">
+
+            <h2 class="card-title">
+                <i class="fa-solid fa-folder-open"
+                   style="color:#ff5a1f;margin-right:8px;"></i>
+                Saved Resume Versions
+            </h2>
+
+            <p style="color:var(--text-muted);font-size:14px;">
+                View, download, or delete your previously uploaded resumes.
+            </p>
+
+            <div
+                id="savedResumeList"
+                class="resume-list"
+                aria-live="polite"
+            >
+                <p class="empty-state">
+                    Loading resumes...
+                </p>
+            </div>
+
+        </section>
+
+    </main>
+
+    <!-- Resume Upload, Download and Delete Functionality -->
+    <script src="/user/resume.js" defer></script>
+
 </body>
 </html>

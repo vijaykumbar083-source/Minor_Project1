@@ -1,32 +1,34 @@
-const express=require('express');
+
+const express = require("express");
 const { isUser } = require("../middleware/auth");
-const Controller=require("../controller/userController");
+const Controller = require("../controller/userController");
 
-const router=express.Router();
+const router = express.Router();
 
-//HOME
-router.get("/",Controller.home);
+// HOME
+router.get("/", Controller.home);
 
-//USER DASHBOARD
+// USER DASHBOARD
 router.get("/user_dashboard", isUser, Controller.user_dashboard);
 
-//MY PROFILE
+// MY PROFILE
 router.get("/profile", isUser, Controller.getProfile);
 
-//RESUME
+// RESUME PAGE
 router.get("/resume", isUser, Controller.getResume);
 
-//RESUME BUILDER
+// RESUME BUILDER
 router.get("/builder", isUser, Controller.getResumeBuilder);
 router.get("/api/resume", isUser, Controller.loadResume);
 router.put("/api/resume", isUser, Controller.saveResume);
-//JOBS
+
+// JOBS
 router.get("/jobs", isUser, Controller.getJobs);
 
-//APPLICATIONS
+// APPLICATIONS
 router.get("/applications", isUser, Controller.getApplications);
 
-//INTERVIEWS
+// INTERVIEWS
 router.get("/interviews", isUser, Controller.getInterviews);
 
-module.exports=router;
+module.exports = router;

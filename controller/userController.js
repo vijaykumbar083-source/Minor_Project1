@@ -1,5 +1,5 @@
 
-const Resume = require("../models/resumeModel");
+const Resume = require("../models/resume");
 //HOME
 
 exports.home = (req, res) => {
@@ -23,11 +23,28 @@ exports.getProfile = (req, res) => {
 };
 
 //RESUME
-exports.getResume = (req, res) => {
-    console.log("getResume");
-    console.log(req.url, req.body);
-    res.render("user/resume", { active: "resume" });
+
+exports.getResume = async (req, res) => {
+    try {
+        const resumes = await Resume.find({
+            userId: req.session.userId
+        })
+            .select("-resumeData -resumeText")
+            .sort({ createdAt: -1 })
+            .lean();
+
+        const resume = resumes.length > 0 ? resumes[0] : null;
+
+        res.render("user/resume", {
+            resume: resume,
+            resumes: resumes
+        });
+    } catch (error) {
+        console.error("Error loading resume page:", error);
+        res.status(500).send("Unable to load resume page.");
+    }
 };
+
 
 //RESUME BUILDER
 exports.getResumeBuilder = (req, res) => {

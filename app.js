@@ -20,6 +20,7 @@ const MongoStore = require("connect-mongo").default;
 const userRouter = require("./routes/userRouter");
 const auth = require("./routes/auth");
 const recruiterRouter = require("./routes/recruiterRouter");
+const resumeRoutes = require("./routes/resumeRoutes");
 
 const app = express();
 
@@ -73,6 +74,7 @@ app.use((req, res, next) => {
 app.use("/", userRouter);
 app.use("/recruiter_dashboard", recruiterRouter);
 app.use("/", auth);
+app.use("/api/resumes", resumeRoutes);
 
 
 // VIEW ENGINE
