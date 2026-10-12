@@ -1,4 +1,6 @@
 
+const CompanyProfile = require("../models/companyProfile");
+
 // RECRUITERDASHBOARD 
 exports.recruiter_dashboard=(req,res)=>{
     console.log("recruiter_dashboard");
@@ -35,8 +37,117 @@ exports.interview_schedule = (req, res) => {
 };
 
 // COMPANY PROFILE
-exports.company_profile = (req, res) => {
-    console.log("company_profile");
-    console.log(req.url, req.body);
-    res.render("recruiter/company_profile", { active: "company" });
+exports.company_profile = async (req, res) => {
+    try {
+        const recruiterId = req.session.userId;
+
+        if (!recruiterId) {
+            return res.redirect("/login");
+        }
+
+        // Find the logged-in recruiter's company profile
+        const companyProfile = await CompanyProfile.findOne({
+            recruiterId
+        }).lean();
+
+        return res.render("recruiter/company_profile", {
+            active: "company",
+            companyProfile: companyProfile || {},
+            saved: req.query.saved === "1",
+            errorMessage: null
+        });
+
+    } catch (error) {
+        console.error("Load company profile error:", error);
+
+        return res.status(500).send(
+            "Unable to load company profile."
+        );
+    }
+};
+
+
+// =====================================
+// COMPANY PROFILE - UPDATE
+// =====================================
+
+exports.updateCompanyProfile = async (req, res) => {
+    exports.updateCompanyProfile = async (req, res) => {
+    try {
+        console.log("Session:", req.session);
+        console.log("Request body:", req.body);
+        console.log("Uploaded file:", req.file);
+
+        // Keep your existing save/update logic here
+
+    } catch (error) {
+        console.error("Company profile save failed:", error);
+        return res.redirect(
+            "/recruiter_dashboard/company_profile?error=1"
+        );
+    }
+};
+    try {
+        const recruiterId = req.session.userId;
+
+        const {
+            companyName,
+            industry,
+            companySize,
+            foundedYear,
+            companyLocation,
+            contactEmail,
+            website,
+            linkedin,
+            about
+        } = req.body || {};
+
+        if (!companyName || !companyName.trim()) {
+            return res.redirect(
+                "/recruiter_dashboard/company_profile?error=1"
+            );
+        }
+
+        const profileData = {
+            companyName: companyName.trim(),
+            industry: industry || "",
+            companySize: companySize || undefined,
+            foundedYear: foundedYear ? Number(foundedYear) : undefined,
+            companyLocation: companyLocation || "",
+            contactEmail: contactEmail || "",
+            website: website || "",
+            linkedin: linkedin || "",
+            about: about || ""
+        };
+
+        // Update the logo only when a new file is uploaded.
+        if (req.file) {
+            profileData.companyLogo = "/uploads/" + req.file.filename;
+        }
+
+        await CompanyProfile.findOneAndUpdate(
+            { recruiterId },
+            {
+                $set: profileData,
+                $setOnInsert: { recruiterId }
+            },
+            {
+                returnDocument: "after",
+                upsert: true,
+                runValidators: true,
+                setDefaultsOnInsert: true
+            }
+        );
+
+        return res.redirect(
+            "/recruiter_dashboard/company_profile?saved=1"
+        );
+
+    } catch (error) {
+        console.error("Update company profile error:", error);
+
+        return res.redirect(
+            "/recruiter_dashboard/company_profile?error=1"
+        );
+    }
 };

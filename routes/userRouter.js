@@ -2,6 +2,7 @@
 const express = require("express");
 const { isUser } = require("../middleware/auth");
 const Controller = require("../controller/userController");
+const upload = require("../middleware/upload");
 
 const router = express.Router();
 
@@ -13,6 +14,7 @@ router.get("/user_dashboard", isUser, Controller.user_dashboard);
 
 // MY PROFILE
 router.get("/profile", isUser, Controller.getProfile);
+router.post("/profile",isUser,upload.single("avatar"),Controller.saveProfile);
 
 // RESUME PAGE
 router.get("/resume", isUser, Controller.getResume);

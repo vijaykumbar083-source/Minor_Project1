@@ -1,6 +1,7 @@
 const express=require("express");
 const { isRecruiter } = require("../middleware/auth");
 const Controller=require("../controller/recruiterController");
+const upload = require("../middleware/upload");
 
 const router=express.Router();
 
@@ -19,7 +20,14 @@ router.get("/view_applicants", isRecruiter, Controller.view_applicants);
 //INTERVIEW SCHEDULE
 router.get("/interview_schedule", isRecruiter, Controller.interview_schedule);
 
-//COMPANY PROFILE
+// COMPANY PROFILE
 router.get("/company_profile", isRecruiter, Controller.company_profile);
+
+router.post(
+    "/company_profile/update",
+    isRecruiter,
+    upload.single("companyLogo"),
+    Controller.updateCompanyProfile
+);
 
 module.exports = router;

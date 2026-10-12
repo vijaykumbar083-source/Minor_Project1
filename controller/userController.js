@@ -1,5 +1,8 @@
 
 const Resume = require("../models/resume");
+
+const User = require("../models/usermodel");
+const UserProfile = require("../models/userProfile");
 //HOME
 
 exports.home = (req, res) => {
@@ -16,11 +19,110 @@ exports.user_dashboard=(req,res)=>{
 }
 
 //MY PROFILE
-exports.getProfile = (req, res) => {
-    console.log("getProfile");
-    console.log(req.url, req.body);
-    res.render("user/profile", { active: "profile" });
+// Display user profile
+
+exports.getProfile = async (req, res) => {
+    try {
+        const userId = req.session.userId;
+
+        // Check whether the user is logged in
+        if (!userId) {
+            return res.redirect("/login");
+        }
+
+        // Fetch account details
+        const user = await User.findById(userId);
+
+        if (!user) {
+            return res.redirect("/login");
+        }
+
+        // Fetch profile details from userProfile collection
+        let profile = await UserProfile.findOne({ userId });
+
+        // Create a profile if it doesn't exist
+        if (!profile) {
+            profile = await UserProfile.create({ userId });
+        }
+
+        // Render the profile page with all required variables
+        return res.render("user/profile", {
+            active: "profile",
+            user,
+            profile,
+            saved: req.query.saved === "1"
+        });
+
+    } catch (error) {
+        console.error("Get profile error:", error);
+        return res.status(500).send("Unable to load profile.");
+    }
 };
+
+
+
+// Save user profile
+exports.saveProfile = async (req, res) => {
+  console.log("Save User Profile");
+    try {
+        const userId = req.session.userId;
+
+        const {
+            headline,
+            summary,
+            skills,
+            degree,
+            college,
+            graduationYear,
+            cgpa,
+            preferredRole,
+            preferredLocation,
+            experienceLevel,
+            employmentType,
+            github,
+            linkedin,
+            portfolio
+        } = req.body;
+
+        const profileData = {
+            headline,
+            summary,
+            skills: skills
+                ? skills.split(",").map(skill => skill.trim()).filter(Boolean)
+                : [],
+            degree,
+            college,
+            graduationYear: graduationYear || undefined,
+            cgpa: cgpa || undefined,
+            preferredRole,
+            preferredLocation,
+            experienceLevel,
+            employmentType,
+            github,
+            linkedin,
+            portfolio
+        };
+
+        // Save photo path if a new photo was uploaded
+        if (req.file) {
+            profileData.avatar = "/uploads/profiles/" + req.file.filename;
+        }
+
+        await UserProfile.findOneAndUpdate(
+            { userId },
+            { $set: profileData, $setOnInsert: { userId } },
+            { upsert: true, new: true, runValidators: true }
+        );
+
+        res.redirect("/profile");
+
+    } catch (error) {
+        console.error("Save profile error:", error);
+        res.status(500).send("Unable to save profile.");
+    }
+};
+
+
 
 //RESUME
 
