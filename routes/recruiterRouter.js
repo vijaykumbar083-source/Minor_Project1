@@ -15,6 +15,17 @@ router.get("/manage_jobs", isRecruiter, Controller.manage_jobs);
 router.get("/post_job", isRecruiter, Controller.post_job);
 router.post("/post_job", isRecruiter, Controller.createJob);
 
+//Delete Job
+router.post(
+  "/delete_job/:id",
+  isRecruiter,
+  Controller.delete_job
+);
+//Edit Jobs
+
+router.get("/edit_job/:id", isRecruiter, Controller.edit_job);
+router.post("/edit_job/:id", isRecruiter, Controller.update_job);
+
 //VIEW APPLICANTS
 router.get("/view_applicants", isRecruiter, Controller.view_applicants);
 

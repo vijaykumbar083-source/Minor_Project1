@@ -1,0 +1,115 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Edit Job - HireConnect</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #F4F1EA;
+      margin: 0;
+      padding: 30px;
+    }
+    .container {
+      max-width: 750px;
+      margin: auto;
+      background: white;
+      padding: 25px;
+      border-radius: 12px;
+    }
+    h2 { color: #18181B; }
+    label {
+      display: block;
+      margin-top: 15px;
+      font-weight: bold;
+    }
+    input, select, textarea {
+      width: 100%;
+      box-sizing: border-box;
+      padding: 10px;
+      margin-top: 6px;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+    }
+    textarea { min-height: 100px; }
+    button {
+      margin-top: 20px;
+      padding: 12px 20px;
+      background: #FF5A1F;
+      color: white;
+      border: 0;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+    .back { margin-left: 12px; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h2>Edit Job</h2>
+
+    <form action="/recruiter_dashboard/edit_job/<%= job._id %>" method="POST">
+      <label>Job Title</label>
+      <input type="text" name="title" value="<%= job.title || '' %>" required>
+
+      <label>Department</label>
+      <input type="text" name="department" value="<%= job.department || '' %>" required>
+
+      <label>Employment Type</label>
+      <select name="employmentType" required>
+        <% ['Full-time', 'Part-time', 'Internship', 'Contract'].forEach(type => { %>
+          <option value="<%= type %>" <%= job.employmentType === type ? 'selected' : '' %>><%= type %></option>
+        <% }) %>
+      </select>
+
+      <label>Location</label>
+      <input type="text" name="location" value="<%= job.location || '' %>" required>
+
+      <label>Work Location Type</label>
+      <select name="locationType" required>
+        <% ['On-site', 'Remote', 'Hybrid'].forEach(type => { %>
+          <option value="<%= type %>" <%= job.locationType === type ? 'selected' : '' %>><%= type %></option>
+        <% }) %>
+      </select>
+
+      <label>Experience Level</label>
+      <input type="text" name="experienceLevel" value="<%= job.experienceLevel || '' %>" required>
+
+      <label>Number of Vacancies</label>
+      <input type="number" name="vacancies" min="1" value="<%= job.vacancies || 1 %>" required>
+
+      <label>Salary</label>
+      <input type="text" name="salary" value="<%= job.salary || '' %>">
+
+      <label>Priority</label>
+      <select name="priority">
+        <% ['Normal', 'High', 'Urgent'].forEach(level => { %>
+          <option value="<%= level %>" <%= job.priority === level ? 'selected' : '' %>><%= level %></option>
+        <% }) %>
+      </select>
+
+      <label>Application Deadline</label>
+      <input type="date" name="applicationDeadline"
+        value="<%= job.applicationDeadline ? new Date(job.applicationDeadline).toISOString().split('T')[0] : '' %>" required>
+
+      <label>Required Skills (comma-separated)</label>
+      <input type="text" name="skills"
+        value="<%= Array.isArray(job.skills) ? job.skills.join(', ') : '' %>">
+
+      <label>Job Description</label>
+      <textarea name="description" required><%= job.description || '' %></textarea>
+
+      <label>Requirements</label>
+      <textarea name="requirements"><%= job.requirements || '' %></textarea>
+
+      <label>Benefits</label>
+      <textarea name="benefits"><%= job.benefits || '' %></textarea>
+
+      <button type="submit">Save Changes</button>
+      <a class="back" href="/recruiter_dashboard/manage_jobs">Cancel</a>
+    </form>
+  </div>
+</body>
+</html>

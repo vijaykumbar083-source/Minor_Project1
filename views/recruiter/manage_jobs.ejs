@@ -1,94 +1,279 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Manage Jobs - HireConnect Recruiter</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <link
+    rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+  >
   <link rel="stylesheet" href="/user/userdashboard.css">
+
+  <style>
+    .job-actions {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .job-actions form {
+      display: inline-flex;
+      margin: 0;
+    }
+
+    .job-actions button {
+      cursor: pointer;
+    }
+
+    .delete-btn {
+      color: #dc2626;
+    }
+
+    .delete-btn:hover {
+      color: #991b1b;
+    }
+
+    .success-message {
+      padding: 14px;
+      margin-bottom: 16px;
+      color: #15803d;
+      background: #f0fdf4;
+      border-radius: 8px;
+    }
+
+    .error-message {
+      padding: 14px;
+      margin-bottom: 16px;
+      color: #b91c1c;
+      background: #fef2f2;
+      border-radius: 8px;
+    }
+
+    .table-wrapper {
+      width: 100%;
+      overflow-x: auto;
+    }
+  </style>
 </head>
+
 <body>
+
   <%- include('../partials/recruiter_navbar', { active: 'manage_jobs' }) %>
 
   <main class="main-container">
-    <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
+
+    <!-- Page Header -->
+    <div
+      class="page-header"
+      style="display:flex; justify-content:space-between; align-items:center; gap:15px; flex-wrap:wrap;"
+    >
       <div>
         <h1 class="page-title">Manage Job Listings</h1>
-        <p style="color: var(--text-muted); font-size: 14px;">Monitor active openings, track application pipelines, and update job details.</p>
+        <p style="color:var(--text-muted); font-size:14px;">
+          Monitor openings, track applicants, and manage your job listings.
+        </p>
       </div>
+
       <a href="/recruiter_dashboard/post_job" class="btn-resume-builder">
-        <i class="fa-solid fa-plus"></i> Post New Job
+        <i class="fa-solid fa-plus"></i>
+        Post New Job
       </a>
     </div>
 
+    <!-- Success Messages -->
+    <% if (typeof saved !== 'undefined' && saved) { %>
+      <div class="success-message">
+        <i class="fa-solid fa-circle-check"></i>
+        <% if (saved === 'deleted') { %>
+          Job deleted successfully!
+        <% } else if (saved === 'closed') { %>
+          Job closed successfully!
+        <% } else if (saved === 'updated') { %>
+          Job updated successfully!
+        <% } else { %>
+          Job posted successfully!
+        <% } %>
+      </div>
+    <% } %>
+
+    <!-- Job Listings -->
     <div class="content-card">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Job Details</th>
-            <th>Location / Type</th>
-            <th>Applicants</th>
-            <th>AI Qualified</th>
-            <th>Status</th>
-            <th>Actions</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-              <strong>Full Stack Web Developer</strong><br>
-              <span style="font-size: 12px; color: var(--text-muted);">Engineering • Posted 3 days ago</span>
-            </td>
-            <td>Remote</td>
-            <td><strong>48</strong> candidates</td>
-            <td><span class="stat-tag tag-green">12 Shortlisted</span></td>
-            <td><span class="status-badge badge-interview">Active</span></td>
-            <td>
-              <div style="display: flex; gap: 8px;">
-                <a href="/recruiter_dashboard/view_applicants" class="icon-btn" title="View Applicants"><i class="fa-solid fa-users"></i></a>
-                <button class="icon-btn" title="Edit Job"><i class="fa-solid fa-pen-to-square"></i></button>
-                <button class="icon-btn" title="Close Job"><i class="fa-solid fa-box-archive" style="color: var(--red-text);"></i></button>
-              </div>
-            </td>
-          </tr>
+      <div class="table-wrapper">
+        <table class="data-table">
 
-          <tr>
-            <td>
-              <strong>Node.js Backend Specialist</strong><br>
-              <span style="font-size: 12px; color: var(--text-muted);">Backend Team • Posted 1 week ago</span>
-            </td>
-            <td>Hybrid (Bengaluru)</td>
-            <td><strong>31</strong> candidates</td>
-            <td><span class="stat-tag tag-green">8 Shortlisted</span></td>
-            <td><span class="status-badge badge-interview">Active</span></td>
-            <td>
-              <div style="display: flex; gap: 8px;">
-                <a href="/recruiter_dashboard/view_applicants" class="icon-btn" title="View Applicants"><i class="fa-solid fa-users"></i></a>
-                <button class="icon-btn" title="Edit Job"><i class="fa-solid fa-pen-to-square"></i></button>
-                <button class="icon-btn" title="Close Job"><i class="fa-solid fa-box-archive" style="color: var(--red-text);"></i></button>
-              </div>
-            </td>
-          </tr>
+          <thead>
+            <tr>
+              <th>Job Details</th>
+              <th>Location / Type</th>
+              <th>Applicants</th>
+              <th>Qualified</th>
+              <th>Status</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
 
-          <tr>
-            <td>
-              <strong>AI / Machine Learning Engineer</strong><br>
-              <span style="font-size: 12px; color: var(--text-muted);">AI Labs • Posted 2 weeks ago</span>
-            </td>
-            <td>On-site</td>
-            <td><strong>63</strong> candidates</td>
-            <td><span class="stat-tag tag-green">18 Shortlisted</span></td>
-            <td><span class="status-badge badge-review">Draft / Paused</span></td>
-            <td>
-              <div style="display: flex; gap: 8px;">
-                <a href="/recruiter_dashboard/view_applicants" class="icon-btn" title="View Applicants"><i class="fa-solid fa-users"></i></a>
-                <button class="icon-btn" title="Edit Job"><i class="fa-solid fa-pen-to-square"></i></button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
+          <tbody>
+
+            <% if (jobs && jobs.length > 0) { %>
+
+              <% jobs.forEach(job => { %>
+                <tr>
+
+                  <!-- Job Details -->
+                  <td>
+                    <strong><%= job.title %></strong>
+                    <br>
+
+                    <span style="font-size:12px; color:var(--text-muted);">
+                      <%= job.department || 'General' %>
+                      • Posted
+                      <%= job.createdAt
+                        ? new Date(job.createdAt).toLocaleDateString()
+                        : 'Recently' %>
+                    </span>
+                  </td>
+
+                  <!-- Location -->
+                  <td>
+                    <%= job.locationType || 'Not specified' %>
+                    <br>
+
+                    <span style="font-size:12px; color:var(--text-muted);">
+                      <%= job.location || 'Not specified' %>
+                    </span>
+                  </td>
+
+                  <!-- Applicants -->
+                  <td>
+                    <span style="color:var(--text-muted);">
+                      Not available yet
+                    </span>
+                  </td>
+
+                  <!-- Qualified Candidates -->
+                  <td>
+                    <span style="color:var(--text-muted);">
+                      Not available yet
+                    </span>
+                  </td>
+
+                  <!-- Status -->
+                  <td>
+                    <span class="status-badge <%= job.status === 'Open' ? 'badge-interview' : 'badge-review' %>">
+                      <%= job.status || 'Open' %>
+                    </span>
+                  </td>
+
+                  <!-- Actions -->
+                  <td>
+                    <div class="job-actions">
+
+                      <!-- View Applicants -->
+                      <a
+                        href="/recruiter_dashboard/view_applicants?jobId=<%= job._id %>"
+                        class="icon-btn"
+                        title="View Applicants"
+                        aria-label="View Applicants"
+                      >
+                        <i class="fa-solid fa-users"></i>
+                      </a>
+
+                      <!-- Edit Job -->
+                      <a
+                        href="/recruiter_dashboard/edit_job/<%= job._id %>"
+                        class="icon-btn"
+                        title="Edit Job"
+                        aria-label="Edit Job"
+                      >
+                        <i class="fa-solid fa-pen-to-square"></i>
+                      </a>
+
+                      <!-- Close Job -->
+                      <% if (job.status === 'Open') { %>
+                        <form
+                          action="/recruiter_dashboard/close_job/<%= job._id %>"
+                          method="POST"
+                          onsubmit="return confirm('Are you sure you want to close this job?');"
+                        >
+                          <button
+                            type="submit"
+                            class="icon-btn"
+                            title="Close Job"
+                            aria-label="Close Job"
+                          >
+                            <i
+                              class="fa-solid fa-box-archive"
+                              style="color:var(--red-text);"
+                            ></i>
+                          </button>
+                        </form>
+                      <% } %>
+
+                      <!-- Permanently Delete Job -->
+                      <form
+                        action="/recruiter_dashboard/delete_job/<%= job._id %>"
+                        method="POST"
+                        onsubmit="return confirm('This will permanently delete this job. Are you sure?');"
+                      >
+                        <button
+                          type="submit"
+                          class="icon-btn delete-btn"
+                          title="Delete Job Permanently"
+                          aria-label="Delete Job"
+                        >
+                          <i class="fa-solid fa-trash"></i>
+                        </button>
+                      </form>
+
+                    </div>
+                  </td>
+
+                </tr>
+              <% }); %>
+
+            <% } else { %>
+
+              <!-- Empty State -->
+              <tr>
+                <td colspan="6" style="text-align:center; padding:35px;">
+
+                  <i
+                    class="fa-solid fa-briefcase"
+                    style="font-size:30px; color:var(--text-muted);"
+                  ></i>
+
+                  <h3 style="margin:12px 0 6px;">
+                    No Jobs Posted Yet
+                  </h3>
+
+                  <p style="color:var(--text-muted); font-size:14px;">
+                    Start by posting your first job opening.
+                  </p>
+
+                  <a
+                    href="/recruiter_dashboard/post_job"
+                    class="btn-resume-builder"
+                    style="display:inline-block; margin-top:12px;"
+                  >
+                    <i class="fa-solid fa-plus"></i>
+                    Post a Job
+                  </a>
+
+                </td>
+              </tr>
+
+            <% } %>
+
+          </tbody>
+        </table>
+      </div>
     </div>
+
   </main>
+
 </body>
 </html>

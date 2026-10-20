@@ -9,12 +9,181 @@ exports.recruiter_dashboard=(req,res)=>{
     res.render("recruiter/recruiterDashboard");
 }
 
-// MANAGE JOBS
-exports.manage_jobs = (req, res) => {
-    console.log("manage_jobs");
-    console.log(req.url, req.body);
-    res.render("recruiter/manage_jobs", { active: "manage_jobs" });
+// Delete Job
+
+exports.delete_job = async (req, res) => {
+  try {
+    console.log("DELETE JOB REQUEST:", req.params.id);
+    console.log("RECRUITER ID:", req.session.userId);
+
+    const deletedJob = await Job.findOneAndDelete({
+      _id: req.params.id,
+      recruiter: req.session.userId
+    });
+
+    if (!deletedJob) {
+      console.log("Job not found or recruiter does not own it.");
+
+      return res.status(404).send(
+        "Job not found or it does not belong to your account."
+      );
+    }
+
+    console.log("JOB DELETED:", deletedJob._id);
+
+    return res.redirect(
+      "/recruiter_dashboard/manage_jobs?saved=deleted"
+    );
+  } catch (error) {
+    console.error("DELETE JOB ERROR:", error);
+
+    return res.status(500).send(
+      "Unable to delete job."
+    );
+  }
 };
+
+
+//Manage Jobs
+
+exports.manage_jobs = async (req, res) => {
+    try {
+        
+        const jobs = await Job.find({
+            recruiter: req.session.userId
+        }).sort({ createdAt: -1 });
+
+        res.render("recruiter/manage_jobs", {
+            active: "manage_jobs",
+            jobs,
+           saved: req.query.saved || false
+        });
+    } catch (error) {
+        console.error("Error loading jobs:", error);
+        res.status(500).send("Unable to load jobs.");
+    }
+};
+
+
+
+//EDIT JOB - LOAD EXISTING JOB
+exports.edit_job = async (req, res) => {
+    try {
+        const job = await Job.findOne({
+            _id: req.params.id,
+            recruiter: req.session.userId
+        });
+
+        if (!job) {
+            return res.status(404).send("Job not found.");
+        }
+
+        res.render("recruiter/edit_job", {
+            active: "manage_jobs",
+            job
+        });
+
+    } catch (error) {
+        console.error("Error loading job for editing:", error);
+        res.status(500).send("Unable to load job for editing.");
+    }
+};
+
+
+//UPDATE JOB 
+exports.update_job = async (req, res) => {
+    try {
+        const {
+            title,
+            department,
+            employmentType,
+            location,
+            locationType,
+            experienceLevel,
+            vacancies,
+            salary,
+            priority,
+            applicationDeadline,
+            skills,
+            description,
+            requirements,
+            benefits
+        } = req.body;
+
+        const skillsArray = skills
+            ? skills.split(",").map(skill => skill.trim()).filter(Boolean)
+            : [];
+
+        if (
+            !title?.trim() ||
+            !department?.trim() ||
+            !employmentType ||
+            !location?.trim() ||
+            !locationType ||
+            !experienceLevel ||
+            !applicationDeadline ||
+            !description?.trim() ||
+            skillsArray.length === 0
+        ) {
+            return res.status(400).send("Please fill in all required fields.");
+        }
+
+        const deadline = new Date(applicationDeadline);
+
+        if (
+            Number.isNaN(deadline.getTime()) ||
+            deadline < new Date(new Date().setHours(0, 0, 0, 0))
+        ) {
+            return res.status(400).send("Please select a valid application deadline.");
+        }
+
+        const vacancyCount = Number(vacancies);
+
+        if (!Number.isInteger(vacancyCount) || vacancyCount < 1) {
+            return res.status(400).send("Vacancies must be at least 1.");
+        }
+
+        const updatedJob = await Job.findOneAndUpdate(
+            {
+                _id: req.params.id,
+                recruiter: req.session.userId
+            },
+            {
+                $set: {
+                    title: title.trim(),
+                    department: department.trim(),
+                    employmentType,
+                    location: location.trim(),
+                    locationType,
+                    experienceLevel,
+                    vacancies: vacancyCount,
+                    salary: salary?.trim() || "",
+                    priority: priority || "Normal",
+                    applicationDeadline: deadline,
+                    skills: skillsArray,
+                    description: description.trim(),
+                    requirements: requirements?.trim() || "",
+                    benefits: benefits?.trim() || ""
+                }
+            },
+            {
+                new: true,
+                runValidators: true
+            }
+        );
+
+        if (!updatedJob) {
+            return res.status(404).send("Job not found.");
+        }
+
+        return res.redirect("/recruiter_dashboard/manage_jobs?saved=2");
+
+    } catch (error) {
+        console.error("Error updating job:", error);
+        return res.status(500).send("Unable to update job. Please try again.");
+    }
+};
+
 
 // POST JOB
 exports.post_job = (req, res) => {
@@ -101,6 +270,7 @@ exports.createJob = async (req, res) => {
         return res.status(500).send("Unable to publish the job. Please try again.");
     }
 };
+
 
 // VIEW APPLICANTS
 exports.view_applicants = (req, res) => {
