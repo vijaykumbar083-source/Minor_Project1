@@ -1,5 +1,6 @@
 
 const CompanyProfile = require("../models/companyProfile");
+const Job = require("../models/job");
 
 // RECRUITERDASHBOARD 
 exports.recruiter_dashboard=(req,res)=>{
@@ -20,6 +21,85 @@ exports.post_job = (req, res) => {
     console.log("post_job");
     console.log(req.url, req.body);
     res.render("recruiter/post_job", { active: "manage_jobs" });
+};
+
+// POST JOB - SAVE JOB TO DATABASE
+exports.createJob = async (req, res) => {
+    try {
+        const {
+            title,
+            department,
+            employmentType,
+            location,
+            locationType,
+            experienceLevel,
+            vacancies,
+            salary,
+            priority,
+            applicationDeadline,
+            skills,
+            description,
+            requirements,
+            benefits
+        } = req.body;
+
+        // Convert comma-separated skills into an array
+        const skillsArray = skills
+            ? skills.split(",").map(skill => skill.trim()).filter(Boolean)
+            : [];
+
+        // Validate required fields
+        if (
+            !title?.trim() ||
+            !department?.trim() ||
+            !employmentType ||
+            !location?.trim() ||
+            !locationType ||
+            !experienceLevel ||
+            !applicationDeadline ||
+            !description?.trim() ||
+            skillsArray.length === 0
+        ) {
+            return res.status(400).send("Please fill in all required fields.");
+        }
+
+        // Validate deadline
+        const deadline = new Date(applicationDeadline);
+
+        if (Number.isNaN(deadline.getTime()) ||
+            deadline < new Date(new Date().setHours(0, 0, 0, 0))) {
+            return res.status(400).send("Please select a valid application deadline.");
+        }
+
+        // Save job in MongoDB
+        const newJob = new Job({
+            recruiter: req.session.userId,
+            title: title.trim(),
+            department: department.trim(),
+            employmentType,
+            location: location.trim(),
+            locationType,
+            experienceLevel,
+            vacancies: Number(vacancies),
+            salary: salary?.trim() || "",
+            priority: priority || "Normal",
+            applicationDeadline: deadline,
+            skills: skillsArray,
+            description: description.trim(),
+            requirements: requirements?.trim() || "",
+            benefits: benefits?.trim() || "",
+            status: "Open"
+        });
+
+        await newJob.save();
+
+        // Redirect after successful publishing
+        return res.redirect("/recruiter_dashboard/manage_jobs?saved=1");
+
+    } catch (error) {
+        console.error("Error creating job:", error);
+        return res.status(500).send("Unable to publish the job. Please try again.");
+    }
 };
 
 // VIEW APPLICANTS

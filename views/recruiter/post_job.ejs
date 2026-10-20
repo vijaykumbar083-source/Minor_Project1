@@ -1,66 +1,208 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Post a Job - HireConnect Recruiter</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <link rel="stylesheet" href="/user/userdashboard.css">
 </head>
+
 <body>
   <%- include('../partials/recruiter_navbar', { active: 'manage_jobs' }) %>
 
   <main class="main-container">
     <div class="page-header">
       <h1 class="page-title">Post a New Position</h1>
-      <p style="color: var(--text-muted); font-size: 14px;">Create job requirements to trigger AI ATS screening and candidate matching.</p>
+      <p style="color: var(--text-muted); font-size: 14px;">
+        Add the job details below to publish an opportunity for job seekers.
+      </p>
     </div>
 
+    <% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
+      <div class="content-card" style="margin-bottom: 16px; color: #dc2626;">
+        <%= errorMessage %>
+      </div>
+    <% } %>
+
     <div class="content-card" style="max-width: 800px;">
-      <form action="/recruiter_dashboard/post_job" method="POST" class="form-grid">
-        
+      <form action="/recruiter_dashboard/post_job"
+            method="POST"
+            class="form-grid">
+
+        <h3>Basic Information</h3>
+
         <div class="input-field">
-          <label>Job Title</label>
-          <input type="text" name="title" placeholder="e.g. Senior Full Stack Web Developer" required>
+          <label for="title">Job Title *</label>
+          <input
+            type="text"
+            id="title"
+            name="title"
+            placeholder="e.g. Backend Developer"
+            maxlength="100"
+            required>
         </div>
 
         <div class="input-group-row">
           <div class="input-field">
-            <label>Department</label>
-            <input type="text" name="department" placeholder="Engineering, AI Labs, Design" required>
+            <label for="department">Department *</label>
+            <input
+              type="text"
+              id="department"
+              name="department"
+              placeholder="Engineering, Marketing, Design"
+              required>
           </div>
+
           <div class="input-field">
-            <label>Workplace Type</label>
-            <input type="text" name="locationType" placeholder="Remote / Hybrid / On-site" required>
+            <label for="employmentType">Employment Type *</label>
+            <select id="employmentType" name="employmentType" required>
+              <option value="">Select employment type</option>
+              <option value="Full-time">Full-time</option>
+              <option value="Part-time">Part-time</option>
+              <option value="Internship">Internship</option>
+              <option value="Contract">Contract</option>
+              <option value="Freelance">Freelance</option>
+            </select>
           </div>
         </div>
 
         <div class="input-group-row">
           <div class="input-field">
-            <label>Salary Range</label>
-            <input type="text" name="salary" placeholder="₹12,00,000 - ₹18,00,000 / year">
+            <label for="location">Job Location *</label>
+            <input
+              type="text"
+              id="location"
+              name="location"
+              placeholder="e.g. Bengaluru, Karnataka"
+              required>
           </div>
+
           <div class="input-field">
-            <label>Priority Tag</label>
-            <input type="text" name="priority" placeholder="Urgent Hiring, Standard, Normal">
+            <label for="locationType">Workplace Type *</label>
+            <select id="locationType" name="locationType" required>
+              <option value="">Select workplace type</option>
+              <option value="On-site">On-site</option>
+              <option value="Remote">Remote</option>
+              <option value="Hybrid">Hybrid</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="input-group-row">
+          <div class="input-field">
+            <label for="experienceLevel">Experience Level *</label>
+            <select id="experienceLevel" name="experienceLevel" required>
+              <option value="">Select experience level</option>
+              <option value="Fresher">Fresher</option>
+              <option value="Entry-level">Entry-level</option>
+              <option value="Mid-level">Mid-level</option>
+              <option value="Senior-level">Senior-level</option>
+            </select>
+          </div>
+
+          <div class="input-field">
+            <label for="vacancies">Number of Vacancies *</label>
+            <input
+              type="number"
+              id="vacancies"
+              name="vacancies"
+              min="1"
+              max="1000"
+              value="1"
+              required>
+          </div>
+        </div>
+
+        <h3>Compensation and Application</h3>
+
+        <div class="input-group-row">
+          <div class="input-field">
+            <label for="salary">Salary Range</label>
+            <input
+              type="text"
+              id="salary"
+              name="salary"
+              placeholder="e.g. ₹4 LPA - ₹8 LPA">
+          </div>
+
+          <div class="input-field">
+            <label for="priority">Hiring Priority</label>
+            <select id="priority" name="priority">
+              <option value="Normal">Normal</option>
+              <option value="Urgent">Urgent Hiring</option>
+            </select>
           </div>
         </div>
 
         <div class="input-field">
-          <label>Required Technical Skills (comma-separated for AI matching)</label>
-          <input type="text" name="skills" placeholder="Node.js, Express, JavaScript, EJS, WebSockets, Gemini AI" required>
+          <label for="applicationDeadline">Application Deadline *</label>
+          <input
+            type="date"
+            id="applicationDeadline"
+            name="applicationDeadline"
+            min="<%= new Date().toLocaleDateString('en-CA') %>"
+            required>
+        </div>
+
+        <h3>Skills and Job Details</h3>
+
+        <div class="input-field">
+          <label for="skills">Required Technical Skills *</label>
+          <input
+            type="text"
+            id="skills"
+            name="skills"
+            placeholder="Node.js, Express, MongoDB, JavaScript"
+            required>
+          <small>Separate skills with commas.</small>
         </div>
 
         <div class="input-field">
-          <label>Job Description & Responsibilities</label>
-          <textarea name="description" rows="6" placeholder="Describe the daily responsibilities, deliverables, and tech stack expectations..." required></textarea>
+          <label for="description">Job Description and Responsibilities *</label>
+          <textarea
+            id="description"
+            name="description"
+            rows="6"
+            maxlength="10000"
+            placeholder="Describe the role, responsibilities and expectations..."
+            required></textarea>
         </div>
 
-        <div style="display: flex; gap: 12px; margin-top: 10px;">
+        <div class="input-field">
+          <label for="requirements">Required Qualifications</label>
+          <textarea
+            id="requirements"
+            name="requirements"
+            rows="4"
+            maxlength="5000"
+            placeholder="Education, experience, certifications or other qualifications..."></textarea>
+        </div>
+
+        <div class="input-field">
+          <label for="benefits">Benefits and Perks</label>
+          <textarea
+            id="benefits"
+            name="benefits"
+            rows="3"
+            maxlength="3000"
+            placeholder="Health insurance, flexible hours, learning opportunities..."></textarea>
+        </div>
+
+        <div style="display: flex; gap: 12px; margin-top: 10px; flex-wrap: wrap;">
           <button type="submit" class="btn-resume-builder">
-            <i class="fa-solid fa-paper-plane"></i> Publish Job Listing
+            <i class="fa-solid fa-paper-plane"></i>
+            Publish Job Listing
           </button>
-          <a href="/recruiter_dashboard/manage_jobs" class="btn-secondary" style="display: inline-flex; align-items: center; text-decoration: none;">Cancel</a>
+
+          <a href="/recruiter_dashboard/manage_jobs"
+             class="btn-secondary"
+             style="display: inline-flex; align-items: center; text-decoration: none;">
+            Cancel
+          </a>
         </div>
 
       </form>

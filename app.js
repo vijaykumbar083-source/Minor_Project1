@@ -74,7 +74,7 @@ app.use((req, res, next) => {
 app.use("/", userRouter);
 app.use("/recruiter_dashboard", recruiterRouter);
 app.use("/", auth);
-app.use("/api/resumes", resumeRoutes);
+app.use("/api/resumes", resumeRoutes); 
 
 
 // VIEW ENGINE

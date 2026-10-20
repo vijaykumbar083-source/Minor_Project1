@@ -11,8 +11,9 @@ router.get("/", isRecruiter, Controller.recruiter_dashboard);
 //MANAGE JOBS
 router.get("/manage_jobs", isRecruiter, Controller.manage_jobs);
 
-//POST JOB
+// POST JOB
 router.get("/post_job", isRecruiter, Controller.post_job);
+router.post("/post_job", isRecruiter, Controller.createJob);
 
 //VIEW APPLICANTS
 router.get("/view_applicants", isRecruiter, Controller.view_applicants);
