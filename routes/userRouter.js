@@ -25,7 +25,8 @@ router.get("/api/resume", isUser, Controller.loadResume);
 router.put("/api/resume", isUser, Controller.saveResume);
 
 // JOBS
-router.get("/jobs", isUser, Controller.getJobs);
+router.get("/jobs", isUser, Controller.jobs);
+router.get("/jobs/:id", isUser, Controller.job_details);
 
 // APPLICATIONS
 router.get("/applications", isUser, Controller.getApplications);

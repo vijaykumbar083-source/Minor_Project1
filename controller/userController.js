@@ -215,10 +215,68 @@ exports.saveResume = async (req, res) => {
 };
 
 //JOBS
-exports.getJobs = (req, res) => {
-    console.log("getJobs");
-    console.log(req.url, req.body);
-    res.render("user/jobs", { active: "jobs" });
+const Job = require("../models/job");
+
+// EXPLORE JOBS
+exports.jobs = async (req, res) => {
+  try {
+    const search = (req.query.search || "").trim();
+
+    const filter = {
+      status: "Open",
+      applicationDeadline: { $gte: new Date(new Date().setHours(0, 0, 0, 0)) }
+    };
+
+    if (search) {
+      filter.$or = [
+        { title: { $regex: search, $options: "i" } },
+        { department: { $regex: search, $options: "i" } },
+        { location: { $regex: search, $options: "i" } },
+        { skills: { $regex: search, $options: "i" } }
+      ];
+    }
+
+    const jobs = await Job.find(filter).sort({ createdAt: -1 });
+
+    res.render("user/jobs", {
+      active: "jobs",
+      jobs,
+      search
+    });
+  } catch (error) {
+    console.error("Error loading jobs:", error);
+    res.status(500).send("Unable to load jobs.");
+  }
+};
+
+// JOB DETAILS
+exports.job_details = async (req, res) => {
+  try {
+    const job = await Job.findOne({
+      _id: req.params.id,
+      status: "Open",
+      applicationDeadline: {
+        $gte: new Date(new Date().setHours(0, 0, 0, 0))
+      }
+    });
+
+    if (!job) {
+      return res.status(404).send("Job not found or no longer available.");
+    }
+
+    res.render("user/job_details", {
+      active: "jobs",
+      job
+    });
+  } catch (error) {
+    console.error("Error loading job details:", error);
+
+    if (error.name === "CastError") {
+      return res.status(404).send("Invalid job ID.");
+    }
+
+    res.status(500).send("Unable to load job details.");
+  }
 };
 
 //APPLICATIONS

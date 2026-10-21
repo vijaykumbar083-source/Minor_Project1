@@ -1,45 +1,194 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Explore Jobs - HireConnect</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="user/userdashboard.css">
+
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="/user/userdashboard.css">
 </head>
 <body>
-<%- include('../partials/navbar', { active: 'jobs' }) %>
+
+  <%- include('../partials/navbar', { active: 'jobs' }) %>
 
   <main class="main-container">
+
     <div class="page-header">
       <h1 class="page-title">Explore Opportunities</h1>
-      <p style="color: var(--text-muted); font-size: 14px;">Browse tech roles matching your AI ATS skill profile.</p>
+      <p style="color:var(--text-muted); font-size:14px;">
+        Find your next opportunity with HireConnect.
+      </p>
+    </div>
+
+    <form action="/jobs" method="GET"
+      style="display:flex; gap:10px; margin:22px 0; flex-wrap:wrap;">
+
+      <input
+        type="search"
+        name="search"
+        value="<%= search %>"
+        placeholder="Search job title, department, location, or skills..."
+        style="flex:1; min-width:200px; padding:13px;
+        border:1px solid #ddd; border-radius:10px;"
+      >
+
+      <button type="submit" class="btn-resume-builder">
+        <i class="fa-solid fa-search"></i> Search
+      </button>
+    </form>
+
+    <div style="display:flex; justify-content:space-between;
+      align-items:center; margin-bottom:16px; gap:10px; flex-wrap:wrap;">
+
+      <h2 style="font-size:19px; color:var(--text-main); margin:0;">
+        Available Jobs
+      </h2>
+
+      <span style="font-size:13px; color:var(--text-muted);">
+        <%= jobs.length %> opportunities found
+      </span>
     </div>
 
     <div class="app-list">
-      <div class="app-item" style="padding: 20px;">
-        <div>
-          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-            <strong style="font-size: 16px;">Full Stack Engineer</strong>
-            <span class="stat-tag tag-green">94% AI Match</span>
-          </div>
-          <span style="font-size: 13px; color: var(--text-muted);">TechCorp Solutions • Remote • $80,000 - $100,000</span>
-          <p style="font-size: 13px; margin-top: 8px; color: var(--text-main);">Looking for a JavaScript / Node.js developer with experience in WebSockets and responsive interfaces.</p>
-        </div>
-        <button class="btn-resume-builder" style="white-space: nowrap;">Apply Now</button>
-      </div>
 
-      <div class="app-item" style="padding: 20px;">
-        <div>
-          <div style="display: flex; align-items: center; gap: 8px; margin-bottom: 4px;">
-            <strong style="font-size: 16px;">Node.js / AI Developer</strong>
-            <span class="stat-tag tag-green">89% AI Match</span>
-          </div>
-          <span style="font-size: 13px; color: var(--text-muted);">Apex AI Labs • Bengaluru, KA (Hybrid) • ₹12,00,000 - ₹16,00,000</span>
-          <p style="font-size: 13px; margin-top: 8px; color: var(--text-main);">Build real-time AI agents and API integrations using Express and Gemini model APIs.</p>
+      <% if (jobs.length > 0) { %>
+
+        <% jobs.forEach(job => { %>
+
+          <article class="app-item"
+            style="padding:22px; align-items:flex-start; gap:16px;">
+
+            <div style="flex:1; min-width:0;">
+
+              <div style="display:flex; align-items:center;
+                gap:10px; flex-wrap:wrap; margin-bottom:9px;">
+
+                <strong style="font-size:17px; color:var(--text-main);">
+                  <%= job.title %>
+                </strong>
+
+                <span class="stat-tag tag-green">
+                  <%= job.status %>
+                </span>
+              </div>
+
+              <div style="font-size:13px; color:var(--text-muted);
+                margin-bottom:13px; line-height:1.8;">
+
+                <span>
+                  <i class="fa-solid fa-building"></i>
+                  <%= job.department || 'Department not specified' %>
+                </span>
+
+                &nbsp; • &nbsp;
+
+                <span>
+                  <i class="fa-solid fa-location-dot"></i>
+                  <%= job.location %>
+                </span>
+
+                &nbsp; • &nbsp;
+
+                <span>
+                  <%= job.locationType %>
+                </span>
+              </div>
+
+              <div style="display:flex; flex-wrap:wrap; gap:8px;
+                margin-bottom:13px;">
+
+                <span class="stat-tag">
+                  <%= job.employmentType %>
+                </span>
+
+                <span class="stat-tag">
+                  <%= job.experienceLevel %>
+                </span>
+
+                <% if (job.salary) { %>
+                  <span class="stat-tag">
+                    <i class="fa-solid fa-money-bill-wave"></i>
+                    <%= job.salary %>
+                  </span>
+                <% } %>
+              </div>
+
+              <p style="font-size:13px; line-height:1.7;
+                color:var(--text-muted); margin:0 0 13px;">
+
+                <%= job.description
+                  ? job.description.substring(0, 220) +
+                    (job.description.length > 220 ? '...' : '')
+                  : 'No description provided.' %>
+              </p>
+
+              <% if (job.skills && job.skills.length > 0) { %>
+                <div style="display:flex; flex-wrap:wrap; gap:7px;
+                  margin-bottom:15px;">
+
+                  <% job.skills.slice(0, 6).forEach(skill => { %>
+                    <span class="stat-tag"><%= skill %></span>
+                  <% }) %>
+
+                  <% if (job.skills.length > 6) { %>
+                    <span class="stat-tag">
+                      +<%= job.skills.length - 6 %> more
+                    </span>
+                  <% } %>
+                </div>
+              <% } %>
+
+              <div style="display:flex; justify-content:space-between;
+                align-items:center; gap:12px; flex-wrap:wrap;
+                padding-top:14px; border-top:1px solid #eee;">
+
+                <span style="font-size:12px; color:var(--text-muted);">
+                  <i class="fa-regular fa-calendar"></i>
+                  Deadline:
+                  <%= job.applicationDeadline
+                    ? new Date(job.applicationDeadline).toLocaleDateString('en-IN')
+                    : 'Not specified' %>
+                </span>
+
+                <a href="/jobs/<%= job._id %>"
+                  class="btn-resume-builder"
+                  style="text-decoration:none; white-space:nowrap;">
+                  View Details <i class="fa-solid fa-arrow-right"></i>
+                </a>
+              </div>
+
+            </div>
+          </article>
+
+        <% }) %>
+
+      <% } else { %>
+
+        <div class="app-item"
+          style="padding:35px 20px; text-align:center; display:block;">
+
+          <i class="fa-solid fa-briefcase"
+            style="font-size:32px; color:#ff5a1f; margin-bottom:14px;"></i>
+
+          <h3 style="color:var(--text-main); margin-bottom:8px;">
+            No jobs found
+          </h3>
+
+          <p style="font-size:13px; color:var(--text-muted);">
+            Try a different search, or check back when recruiters post new jobs.
+          </p>
+
+          <a href="/jobs" class="btn-resume-builder"
+            style="display:inline-block; text-decoration:none; margin-top:10px;">
+            View All Jobs
+          </a>
         </div>
-        <button class="btn-resume-builder" style="white-space: nowrap;">Apply Now</button>
-      </div>
+
+      <% } %>
+
     </div>
   </main>
 </body>
