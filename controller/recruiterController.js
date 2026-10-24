@@ -1,6 +1,7 @@
 
 const CompanyProfile = require("../models/companyProfile");
 const Job = require("../models/job");
+const Application = require("../models/application");
 
 // RECRUITERDASHBOARD 
 exports.recruiter_dashboard=(req,res)=>{
@@ -273,11 +274,88 @@ exports.createJob = async (req, res) => {
 
 
 // VIEW APPLICANTS
-exports.view_applicants = (req, res) => {
-    console.log("view_applicants");
-    console.log(req.url, req.body);
-    res.render("recruiter/view_applicants", { active: "applicants" });
+
+/* =====================================
+   VIEW APPLICANTS
+===================================== */
+
+exports.view_applicants = async (req, res) => {
+  try {
+    const applications = await Application.find({
+      recruiter: req.session.userId
+    })
+      .populate({
+        path: "applicant",
+        select: "firstName lastName email"
+      })
+      .populate({
+        path: "job",
+        select: "title department location employmentType"
+      })
+      .sort({ createdAt: -1 })
+      .lean();
+
+    // Ignore records whose referenced user or job no longer exists.
+    const validApplications = applications.filter(
+      application => application.applicant && application.job
+    );
+
+    return res.render("recruiter/view_applicants", {
+      active: "applicants",
+      applications: validApplications,
+      error: req.query.error === "1",
+      updated: req.query.updated === "1"
+    });
+  } catch (error) {
+    console.error("View applicants error:", error);
+    return res.status(500).send("Unable to load applicants.");
+  }
 };
+
+
+/* =====================================
+   UPDATE APPLICATION STATUS
+===================================== */
+
+exports.update_application_status = async (req, res) => {
+  try {
+    const { status } = req.body;
+
+    const allowedStatuses = [
+      "Applied",
+      "Under Review",
+      "Shortlisted",
+      "Interview Scheduled",
+      "Rejected",
+      "Selected"
+    ];
+
+    if (!allowedStatuses.includes(status)) {
+      return res.status(400).send("Invalid application status.");
+    }
+
+    // Only allow the recruiter who owns the application to update it.
+    const application = await Application.findOne({
+      _id: req.params.id,
+      recruiter: req.session.userId
+    });
+
+    if (!application) {
+      return res.status(404).send("Application not found.");
+    }
+
+    application.status = status;
+    await application.save();
+
+    return res.redirect(
+      "/recruiter_dashboard/view_applicants?updated=1"
+    );
+  } catch (error) {
+    console.error("Update application status error:", error);
+    return res.status(500).send("Unable to update application status.");
+  }
+};
+
 
 // INTERVIEW SCHEDULE
 exports.interview_schedule = (req, res) => {

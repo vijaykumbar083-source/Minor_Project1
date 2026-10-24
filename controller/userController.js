@@ -1,8 +1,8 @@
 
-const Resume = require("../models/resume");
+const Resume = require("../models/resumeModel");
+const UploadedResume = require("../models/resume");
 const Application = require("../models/application");
 const User = require("../models/usermodel");
-const UserProfile = require("../models/userProfile");
 //HOME
 
 exports.home = (req, res) => {
@@ -218,17 +218,17 @@ exports.saveResume = async (req, res) => {
 const Job = require("../models/job");
 
 
-/* APPLY FOR JOB */
+
 exports.applyJob = async (req, res) => {
     try {
         const userId = req.session.userId;
         const jobId = req.params.id;
+        const { resumeId, resumeModel } = req.body;
 
         if (!userId) {
             return res.redirect("/login");
         }
 
-        // Check whether the job exists and is still open.
         const job = await Job.findOne({
             _id: jobId,
             status: "Open",
@@ -243,14 +243,40 @@ exports.applyJob = async (req, res) => {
             );
         }
 
-        // Prevent recruiters from applying to their own jobs.
         if (String(job.recruiter) === String(userId)) {
             return res.status(403).send(
                 "You cannot apply to your own job."
             );
         }
 
-        // Check whether the user has already applied.
+        if (!resumeId ||
+            !["Resume", "UploadedResume"].includes(resumeModel)) {
+            return res.redirect(
+                `/jobs/${jobId}?resumeRequired=1`
+            );
+        }
+
+        // Verify that the selected resume belongs to this user.
+        let selectedResume;
+
+        if (resumeModel === "Resume") {
+            selectedResume = await Resume.findOne({
+                _id: resumeId,
+                user: userId
+            }).select("_id");
+        } else {
+            selectedResume = await UploadedResume.findOne({
+                _id: resumeId,
+                userId: userId
+            }).select("_id");
+        }
+
+        if (!selectedResume) {
+            return res.status(400).send(
+                "Invalid resume selection. Please select your own resume."
+            );
+        }
+
         const existingApplication = await Application.findOne({
             job: job._id,
             applicant: userId
@@ -260,30 +286,33 @@ exports.applyJob = async (req, res) => {
             return res.redirect("/applications?alreadyApplied=1");
         }
 
-        // Create the application.
         await Application.create({
             job: job._id,
             applicant: userId,
             recruiter: job.recruiter,
+            resume: selectedResume._id,
+            resumeModel,
             status: "Applied"
         });
 
         return res.redirect("/applications?success=1");
 
     } catch (error) {
-        // Handle duplicate applications if simultaneous requests occur.
         if (error.code === 11000) {
             return res.redirect("/applications?alreadyApplied=1");
         }
 
         if (error.name === "CastError") {
-            return res.status(404).send("Invalid job ID.");
+            return res.status(400).send("Invalid job or resume ID.");
         }
 
         console.error("Apply job error:", error);
-        return res.status(500).send("Unable to submit your application.");
+        return res.status(500).send(
+            "Unable to submit your application."
+        );
     }
 };
+
 
 
 // EXPLORE JOBS
@@ -318,35 +347,59 @@ exports.jobs = async (req, res) => {
   }
 };
 
-// JOB DETAILS
+
 exports.job_details = async (req, res) => {
-  try {
-    const job = await Job.findOne({
-      _id: req.params.id,
-      status: "Open",
-      applicationDeadline: {
-        $gte: new Date(new Date().setHours(0, 0, 0, 0))
-      }
-    });
+    try {
+        const job = await Job.findOne({
+            _id: req.params.id,
+            status: "Open",
+            applicationDeadline: {
+                $gte: new Date(new Date().setHours(0, 0, 0, 0))
+            }
+        });
 
-    if (!job) {
-      return res.status(404).send("Job not found or no longer available.");
+        if (!job) {
+            return res.status(404).send(
+                "Job not found or no longer available."
+            );
+        }
+
+        let builderResume = null;
+        let uploadedResumes = [];
+
+        if (req.session.userId) {
+            builderResume = await Resume.findOne({
+                user: req.session.userId
+            })
+                .select("personal updatedAt")
+                .lean();
+
+            uploadedResumes = await UploadedResume.find({
+                userId: req.session.userId
+            })
+                .select("fileName fileType fileSize source createdAt")
+                .sort({ createdAt: -1 })
+                .lean();
+        }
+
+        return res.render("user/job_details", {
+            active: "jobs",
+            job,
+            builderResume,
+            uploadedResumes
+        });
+
+    } catch (error) {
+        console.error("Error loading job details:", error);
+
+        if (error.name === "CastError") {
+            return res.status(404).send("Invalid job ID.");
+        }
+
+        return res.status(500).send("Unable to load job details.");
     }
-
-    res.render("user/job_details", {
-      active: "jobs",
-      job
-    });
-  } catch (error) {
-    console.error("Error loading job details:", error);
-
-    if (error.name === "CastError") {
-      return res.status(404).send("Invalid job ID.");
-    }
-
-    res.status(500).send("Unable to load job details.");
-  }
 };
+
 
 //APPLICATIONS
 

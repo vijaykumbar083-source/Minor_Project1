@@ -1,4 +1,5 @@
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -29,6 +30,33 @@
             grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
             gap: 20px;
             align-items: start;
+        }
+
+        .resume-option {
+            display: block;
+            padding: 12px;
+            margin-bottom: 10px;
+            border: 1px solid #e5e5e5;
+            border-radius: 9px;
+            cursor: pointer;
+            font-size: 13px;
+            color: var(--text-main);
+        }
+
+        .resume-option:hover {
+            border-color: #ff5a1f;
+            background: #fffaf7;
+        }
+
+        .resume-option input {
+            margin-right: 8px;
+            accent-color: #ff5a1f;
+        }
+
+        .resume-error {
+            color: #d93025;
+            font-size: 13px;
+            margin-bottom: 12px;
         }
 
         @media (max-width: 720px) {
@@ -153,26 +181,120 @@
             </div>
         </div>
 
-        <!-- Apply Button: POST request -->
-        <div style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap;">
+        <!-- Resume Selection and Apply -->
+        <div style="margin-top:22px;padding-top:20px;border-top:1px solid #eee;">
 
-            <form class="apply-form"
-                  action="/jobs/<%= job._id %>/apply"
-                  method="POST">
+            <h3 style="font-size:16px;color:var(--text-main);margin:0 0 8px;">
+                <i class="fa-solid fa-file-pdf"
+                   style="color:#ff5a1f;margin-right:8px;"></i>
+                Select Resume
+            </h3>
 
-                <button type="submit"
-                        class="btn-resume-builder apply-button">
-                    <i class="fa-solid fa-paper-plane"></i>
-                    Apply Now
-                </button>
-            </form>
+            <p style="font-size:12px;color:var(--text-muted);margin:0 0 15px;">
+                Choose the resume you want to send to the recruiter.
+            </p>
+
+            <% const savedBuilderResume = typeof builderResume !== "undefined" ? builderResume : null; %>
+            <% const savedUploadedResumes = typeof uploadedResumes !== "undefined" && Array.isArray(uploadedResumes) ? uploadedResumes : []; %>
+
+            <% if (typeof resumeRequired !== "undefined" && resumeRequired) { %>
+                <p class="resume-error">
+                    Please select a resume before applying.
+                </p>
+            <% } %>
+
+            <% if (savedBuilderResume || savedUploadedResumes.length > 0) { %>
+
+                <form class="apply-form"
+                      action="/jobs/<%= job._id %>/apply"
+                      method="POST"
+                      id="applyForm">
+
+                    <% if (savedBuilderResume) { %>
+                        <label class="resume-option">
+                            <input type="radio"
+                                   name="resumeId"
+                                   value="<%= savedBuilderResume._id %>"
+                                   data-model="Resume"
+                                   required>
+
+                            <i class="fa-solid fa-file-lines"
+                               style="color:#ff5a1f;margin-right:5px;"></i>
+
+                            <strong>Resume Builder</strong>
+
+                            <span style="display:block;margin:6px 0 0 25px;color:var(--text-muted);font-size:11px;">
+                                Your saved resume builder details
+                            </span>
+                        </label>
+                    <% } %>
+
+                    <% savedUploadedResumes.forEach(resume => { %>
+                        <label class="resume-option">
+                            <input type="radio"
+                                   name="resumeId"
+                                   value="<%= resume._id %>"
+                                   data-model="UploadedResume"
+                                   required>
+
+                            <i class="fa-solid fa-file-pdf"
+                               style="color:#ff5a1f;margin-right:5px;"></i>
+
+                            <strong><%= resume.fileName %></strong>
+
+                            <span style="display:block;margin:6px 0 0 25px;color:var(--text-muted);font-size:11px;">
+                                Uploaded PDF resume
+                            </span>
+                        </label>
+                    <% }) %>
+
+                    <input type="hidden"
+                           name="resumeModel"
+                           id="resumeModel"
+                           value="">
+
+                    <button type="submit"
+                            class="btn-resume-builder apply-button"
+                            style="margin-top:10px;">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        Apply Now
+                    </button>
+
+                </form>
+
+            <% } else { %>
+
+                <p style="font-size:13px;color:var(--text-muted);line-height:1.8;">
+                    You haven't saved any resumes yet. Create or upload a resume before applying.
+                </p>
+
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+
+                    <a href="/builder"
+                       class="btn-resume-builder"
+                       style="display:inline-block;text-decoration:none;">
+                        <i class="fa-solid fa-pen-to-square"></i>
+                        Build Resume
+                    </a>
+
+                    <a href="/resume"
+                       class="btn-resume-builder"
+                       style="display:inline-block;text-decoration:none;">
+                        <i class="fa-solid fa-upload"></i>
+                        Upload Resume
+                    </a>
+
+                </div>
+
+            <% } %>
 
             <a href="/jobs"
-               style="display:inline-block;padding:12px 18px;border:1px solid #e5e5e5;
-                      border-radius:9px;color:var(--text-main);
-                      text-decoration:none;font-size:13px;">
+               style="display:inline-block;margin-top:14px;padding:12px 18px;
+                      border:1px solid #e5e5e5;border-radius:9px;
+                      color:var(--text-main);text-decoration:none;font-size:13px;">
                 <i class="fa-solid fa-arrow-left"></i> Browse Other Jobs
             </a>
+
         </div>
     </section>
 
@@ -257,6 +379,7 @@
                     </p>
                 <% } %>
             </section>
+
         </div>
 
         <!-- Sidebar -->
@@ -315,6 +438,7 @@
                             : "Not available" %>
                     </strong>
                 </div>
+
             </section>
 
             <!-- Application Reminder -->
@@ -328,26 +452,14 @@
                     Ready to apply?
                 </h3>
 
-                <p style="font-size:12px;line-height:1.8;color:var(--text-muted);
-                          margin:0 0 16px;">
-                    Review the requirements and make sure your resume highlights
-                    the skills relevant to this role.
+                <p style="font-size:12px;line-height:1.8;color:var(--text-muted);margin:0;">
+                    Review the job requirements and select the most relevant saved resume before submitting your application.
                 </p>
 
-                <!-- Second Apply Button: POST request -->
-                <form class="apply-form"
-                      action="/jobs/<%= job._id %>/apply"
-                      method="POST">
-
-                    <button type="submit"
-                            class="btn-resume-builder apply-button"
-                            style="display:block;width:100%;">
-                        <i class="fa-solid fa-paper-plane"></i>
-                        Apply for this Job
-                    </button>
-                </form>
             </section>
+
         </aside>
+
     </div>
 
     <div style="text-align:center;margin:28px 0 10px;">
@@ -358,5 +470,35 @@
     </div>
 
 </main>
+
+<script>
+    const applyForm = document.getElementById("applyForm");
+    const resumeModelInput = document.getElementById("resumeModel");
+
+    document.querySelectorAll('input[name="resumeId"]').forEach(radio => {
+        radio.addEventListener("change", function () {
+            if (resumeModelInput) {
+                resumeModelInput.value = this.dataset.model;
+            }
+        });
+    });
+
+    if (applyForm) {
+        applyForm.addEventListener("submit", function (event) {
+            const selectedResume = document.querySelector(
+                'input[name="resumeId"]:checked'
+            );
+
+            if (!selectedResume) {
+                event.preventDefault();
+                alert("Please select a resume before applying.");
+                return;
+            }
+
+            resumeModelInput.value = selectedResume.dataset.model;
+        });
+    }
+</script>
+
 </body>
 </html>

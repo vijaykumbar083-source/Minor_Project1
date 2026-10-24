@@ -26,8 +26,15 @@ router.post(
 router.get("/edit_job/:id", isRecruiter, Controller.edit_job);
 router.post("/edit_job/:id", isRecruiter, Controller.update_job);
 
-//VIEW APPLICANTS
+// VIEW APPLICANTS
 router.get("/view_applicants", isRecruiter, Controller.view_applicants);
+
+// UPDATE APPLICATION STATUS
+router.post(
+  "/update_application_status/:id",
+  isRecruiter,
+  Controller.update_application_status
+);
 
 //INTERVIEW SCHEDULE
 router.get("/interview_schedule", isRecruiter, Controller.interview_schedule);

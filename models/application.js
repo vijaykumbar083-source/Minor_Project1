@@ -23,6 +23,19 @@ const applicationSchema = new mongoose.Schema(
             required: true
         },
 
+        // Resume selected by the applicant
+        resume: {
+            type: mongoose.Schema.Types.ObjectId,
+            required: true,
+            refPath: "resumeModel"
+        },
+
+        resumeModel: {
+            type: String,
+            required: true,
+            enum: ["Resume", "UploadedResume"]
+        },
+
         status: {
             type: String,
             enum: [
@@ -46,7 +59,6 @@ const applicationSchema = new mongoose.Schema(
     { timestamps: true }
 );
 
-// Prevent the same user from applying to the same job twice.
 applicationSchema.index(
     { job: 1, applicant: 1 },
     { unique: true }
