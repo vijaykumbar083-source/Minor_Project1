@@ -2,6 +2,8 @@
 const CompanyProfile = require("../models/companyProfile");
 const Job = require("../models/job");
 const Application = require("../models/application");
+const Resume = require("../models/resumeModel");
+const UploadedResume = require("../models/resume");
 
 // RECRUITERDASHBOARD 
 exports.recruiter_dashboard=(req,res)=>{
@@ -279,6 +281,7 @@ exports.createJob = async (req, res) => {
    VIEW APPLICANTS
 ===================================== */
 
+ 
 exports.view_applicants = async (req, res) => {
   try {
     const applications = await Application.find({
@@ -292,10 +295,12 @@ exports.view_applicants = async (req, res) => {
         path: "job",
         select: "title department location employmentType"
       })
+      .populate({
+        path: "resume"
+      })
       .sort({ createdAt: -1 })
       .lean();
 
-    // Ignore records whose referenced user or job no longer exists.
     const validApplications = applications.filter(
       application => application.applicant && application.job
     );
@@ -311,6 +316,63 @@ exports.view_applicants = async (req, res) => {
     return res.status(500).send("Unable to load applicants.");
   }
 };
+
+
+//View Resume
+exports.viewApplicantResume = async (req, res) => {
+  try {
+    const application = await Application.findOne({
+      _id: req.params.id,
+      recruiter: req.session.userId
+    }).lean();
+
+    if (!application || !application.resume || !application.resumeModel) {
+      return res.status(404).send("Application or submitted resume not found.");
+    }
+
+    if (application.resumeModel === "UploadedResume") {
+      const uploadedResume = await UploadedResume.findOne({
+        _id: application.resume,
+        userId: application.applicant
+      });
+
+      if (!uploadedResume) {
+        return res.status(404).send("Uploaded resume not found.");
+      }
+
+      res.setHeader("Content-Type", "application/pdf");
+      res.setHeader(
+        "Content-Disposition",
+        `inline; filename="${String(
+          uploadedResume.fileName || "resume.pdf"
+        ).replace(/["\\\r\n]/g, "_")}"`
+      );
+
+      return res.send(uploadedResume.resumeData);
+    }
+
+    if (application.resumeModel === "Resume") {
+      const builderResume = await Resume.findOne({
+        _id: application.resume,
+        user: application.applicant
+      }).lean();
+
+      if (!builderResume) {
+        return res.status(404).send("Builder resume not found.");
+      }
+
+      return res.render("recruiter/applicant_builder_resume", {
+        resume: builderResume
+      });
+    }
+
+    return res.status(400).send("Unsupported resume type.");
+  } catch (error) {
+    console.error("View applicant resume error:", error);
+    return res.status(500).send("Unable to open applicant resume.");
+  }
+};
+
 
 
 /* =====================================

@@ -1,9 +1,12 @@
+
 const express=require("express");
 const { isRecruiter } = require("../middleware/auth");
 const Controller=require("../controller/recruiterController");
 const upload = require("../middleware/upload");
 
+
 const router=express.Router();
+
 
 //RECRUITER DASHBOARD
 router.get("/", isRecruiter, Controller.recruiter_dashboard);
@@ -34,6 +37,14 @@ router.post(
   "/update_application_status/:id",
   isRecruiter,
   Controller.update_application_status
+);
+
+//view Resume
+
+router.get(
+    "/applications/:id/resume",
+    isRecruiter,
+    Controller.viewApplicantResume
 );
 
 //INTERVIEW SCHEDULE

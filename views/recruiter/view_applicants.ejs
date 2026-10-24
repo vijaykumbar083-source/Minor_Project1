@@ -63,6 +63,7 @@
                 <th>Candidate</th>
                 <th>Applied Role</th>
                 <th>Applied Date</th>
+                <th>Resume</th>
                 <th>Status</th>
                 <th>Update Status</th>
               </tr>
@@ -122,6 +123,46 @@
                   </td>
 
                   <td>
+                    <% if (
+                      application.resume &&
+                      application.resumeModel === "UploadedResume"
+                    ) { %>
+
+                      <a
+                        href="/recruiter_dashboard/applications/<%= application._id %>/resume"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn-resume-builder"
+                        style="display: inline-block; padding: 8px 12px; text-decoration: none;"
+                      >
+                        <i class="fa-solid fa-file-pdf"></i> View PDF
+                      </a>
+
+                    <% } else if (
+                      application.resume &&
+                      application.resumeModel === "Resume"
+                    ) { %>
+
+                      <a
+                        href="/recruiter_dashboard/applications/<%= application._id %>/resume"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        class="btn-resume-builder"
+                        style="display: inline-block; padding: 8px 12px; text-decoration: none;"
+                      >
+                        <i class="fa-solid fa-file-lines"></i> View Resume
+                      </a>
+
+                    <% } else { %>
+
+                      <span style="color: var(--text-muted); font-size: 12px;">
+                        Resume unavailable
+                      </span>
+
+                    <% } %>
+                  </td>
+
+                  <td>
                     <span class="status-badge">
                       <%= application.status %>
                     </span>
@@ -158,8 +199,11 @@
                         <% }); %>
                       </select>
 
-                      <button type="submit" class="btn-resume-builder"
-                              style="padding: 8px 12px; border: none; cursor: pointer;">
+                      <button
+                        type="submit"
+                        class="btn-resume-builder"
+                        style="padding: 8px 12px; border: none; cursor: pointer;"
+                      >
                         Save
                       </button>
 
