@@ -1,56 +1,181 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>My Applications - HireConnect</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="user/userdashboard.css">
-</head>
-<body>
-  <%- include('../partials/navbar', { active: 'applications' }) %>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <main class="main-container">
+    <title>My Applications - HireConnect</title>
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="stylesheet" href="/user/userdashboard.css">
+</head>
+
+<body>
+
+<%- include('../partials/navbar', { active: 'applications' }) %>
+
+<main class="main-container">
+
     <div class="page-header">
-      <h1 class="page-title">Application Status</h1>
-      <p style="color: var(--text-muted); font-size: 14px;">Track real-time responses and assessment schedules for active job submissions.</p>
+        <h1 class="page-title">My Applications</h1>
+        <p style="color:var(--text-muted);font-size:14px;">
+            Track the jobs you have applied for and check their current status.
+        </p>
     </div>
+
+    <!-- Success and error messages -->
+    <% if (success) { %>
+        <div style="padding:14px 16px;margin-bottom:18px;background:#ecfdf3;
+                    color:#166534;border-radius:10px;font-size:14px;">
+            <i class="fa-solid fa-circle-check"></i>
+            Your application has been submitted successfully!
+        </div>
+    <% } %>
+
+    <% if (alreadyApplied) { %>
+        <div style="padding:14px 16px;margin-bottom:18px;background:#fff7ed;
+                    color:#9a3412;border-radius:10px;font-size:14px;">
+            <i class="fa-solid fa-circle-info"></i>
+            You have already applied for this job.
+        </div>
+    <% } %>
 
     <div class="content-card">
-      <table class="data-table">
-        <thead>
-          <tr>
-            <th>Role & Company</th>
-            <th>Applied Date</th>
-            <th>AI Match Score</th>
-            <th>Status</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <td>
-              <strong>Full Stack Developer</strong><br>
-              <span style="font-size: 12px; color: var(--text-muted);">Meridian Labs</span>
-            </td>
-            <td>Sep 12, 2026</td>
-            <td><span class="stat-tag tag-green">92%</span></td>
-            <td><span class="status-badge badge-interview">Interview Scheduled</span></td>
-            <td><a href="/user_dashboard/interviews" class="icon-btn" title="View Details"><i class="fa-solid fa-arrow-right"></i></a></td>
-          </tr>
-          <tr>
-            <td>
-              <strong>Frontend Engineer</strong><br>
-              <span style="font-size: 12px; color: var(--text-muted);">Nexus Tech</span>
-            </td>
-            <td>Sep 15, 2026</td>
-            <td><span class="stat-tag tag-orange">85%</span></td>
-            <td><span class="status-badge badge-review">Under Review</span></td>
-            <td><button class="icon-btn" title="Withdraw"><i class="fa-solid fa-xmark"></i></button></td>
-          </tr>
-        </tbody>
-      </table>
+
+        <% if (applications && applications.length > 0) { %>
+
+            <div style="overflow-x:auto;">
+                <table class="data-table">
+
+                    <thead>
+                        <tr>
+                            <th>Role & Company</th>
+                            <th>Applied Date</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <% applications.forEach(application => { %>
+
+                            <tr>
+                                <!-- Job details -->
+                                <td>
+                                    <% if (application.job) { %>
+
+                                        <strong>
+                                            <%= application.job.title %>
+                                        </strong>
+
+                                        <br>
+
+                                        <span style="font-size:12px;color:var(--text-muted);">
+                                            <%= application.job.department || application.job.location || "Company details unavailable" %>
+                                        </span>
+
+                                    <% } else { %>
+
+                                        <strong>Job no longer available</strong>
+
+                                    <% } %>
+                                </td>
+
+                                <!-- Application date -->
+                                <td>
+                                    <%= application.createdAt
+                                        ? new Date(application.createdAt).toLocaleDateString("en-IN", {
+                                            day: "2-digit",
+                                            month: "short",
+                                            year: "numeric"
+                                        })
+                                        : "Not available" %>
+                                </td>
+
+                                <!-- Dynamic application status -->
+                                <td>
+                                    <% const status = application.status || "Applied"; %>
+
+                                    <span class="status-badge
+                                        <%= status === 'Selected' ? 'badge-interview' :
+                                            status === 'Rejected' ? 'badge-review' :
+                                            status === 'Shortlisted' ? 'badge-interview' :
+                                            status === 'Interview Scheduled' ? 'badge-interview' :
+                                            status === 'Under Review' ? 'badge-review' : '' %>">
+
+                                        <%= status %>
+
+                                    </span>
+                                </td>
+
+                                <!-- Action -->
+                                <td>
+                                    <% if (application.job) { %>
+
+                                        <a href="/jobs/<%= application.job._id %>"
+                                           class="icon-btn"
+                                           title="View Job Details"
+                                           style="text-decoration:none;">
+
+                                            <i class="fa-solid fa-arrow-right"></i>
+
+                                        </a>
+
+                                    <% } else { %>
+
+                                        <span style="color:var(--text-muted);">—</span>
+
+                                    <% } %>
+                                </td>
+
+                            </tr>
+
+                        <% }) %>
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        <% } else { %>
+
+            <!-- Empty state -->
+            <div style="text-align:center;padding:55px 20px;">
+
+                <div style="font-size:48px;color:#ff5a1f;margin-bottom:18px;">
+                    <i class="fa-regular fa-folder-open"></i>
+                </div>
+
+                <h2 style="font-size:20px;color:var(--text-main);margin-bottom:10px;">
+                    No Applications Yet
+                </h2>
+
+                <p style="font-size:14px;color:var(--text-muted);
+                          margin:0 auto 22px;max-width:420px;line-height:1.7;">
+                    You haven't applied for any jobs yet. Explore available
+                    opportunities and submit your first application.
+                </p>
+
+                <a href="/jobs"
+                   class="btn-resume-builder"
+                   style="display:inline-block;text-decoration:none;">
+
+                    <i class="fa-solid fa-magnifying-glass"></i>
+                    Explore Jobs
+
+                </a>
+
+            </div>
+
+        <% } %>
+
     </div>
-  </main>
+
+</main>
+
 </body>
 </html>

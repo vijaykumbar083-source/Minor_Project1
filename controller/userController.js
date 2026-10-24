@@ -1,6 +1,6 @@
 
 const Resume = require("../models/resume");
-
+const Application = require("../models/application");
 const User = require("../models/usermodel");
 const UserProfile = require("../models/userProfile");
 //HOME
@@ -217,6 +217,75 @@ exports.saveResume = async (req, res) => {
 //JOBS
 const Job = require("../models/job");
 
+
+/* APPLY FOR JOB */
+exports.applyJob = async (req, res) => {
+    try {
+        const userId = req.session.userId;
+        const jobId = req.params.id;
+
+        if (!userId) {
+            return res.redirect("/login");
+        }
+
+        // Check whether the job exists and is still open.
+        const job = await Job.findOne({
+            _id: jobId,
+            status: "Open",
+            applicationDeadline: {
+                $gte: new Date(new Date().setHours(0, 0, 0, 0))
+            }
+        });
+
+        if (!job) {
+            return res.status(404).send(
+                "This job is no longer available."
+            );
+        }
+
+        // Prevent recruiters from applying to their own jobs.
+        if (String(job.recruiter) === String(userId)) {
+            return res.status(403).send(
+                "You cannot apply to your own job."
+            );
+        }
+
+        // Check whether the user has already applied.
+        const existingApplication = await Application.findOne({
+            job: job._id,
+            applicant: userId
+        });
+
+        if (existingApplication) {
+            return res.redirect("/applications?alreadyApplied=1");
+        }
+
+        // Create the application.
+        await Application.create({
+            job: job._id,
+            applicant: userId,
+            recruiter: job.recruiter,
+            status: "Applied"
+        });
+
+        return res.redirect("/applications?success=1");
+
+    } catch (error) {
+        // Handle duplicate applications if simultaneous requests occur.
+        if (error.code === 11000) {
+            return res.redirect("/applications?alreadyApplied=1");
+        }
+
+        if (error.name === "CastError") {
+            return res.status(404).send("Invalid job ID.");
+        }
+
+        console.error("Apply job error:", error);
+        return res.status(500).send("Unable to submit your application.");
+    }
+};
+
+
 // EXPLORE JOBS
 exports.jobs = async (req, res) => {
   try {
@@ -280,11 +349,33 @@ exports.job_details = async (req, res) => {
 };
 
 //APPLICATIONS
-exports.getApplications = (req, res) => {
-    console.log("getApplications");
-    console.log(req.url, req.body);
-    res.render("user/applications", { active: "applications" });
+
+/* MY APPLICATIONS */
+exports.getApplications = async (req, res) => {
+    try {
+        const applications = await Application.find({
+            applicant: req.session.userId
+        })
+            .populate({
+                path: "job",
+                select: "title department location employmentType locationType salary status applicationDeadline"
+            })
+            .sort({ createdAt: -1 })
+            .lean();
+
+        res.render("user/applications", {
+            active: "applications",
+            applications,
+            success: req.query.success === "1",
+            alreadyApplied: req.query.alreadyApplied === "1"
+        });
+
+    } catch (error) {
+        console.error("Get applications error:", error);
+        res.status(500).send("Unable to load applications.");
+    }
 };
+
 
 //INTERVIEWS
 exports.getInterviews = (req, res) => {

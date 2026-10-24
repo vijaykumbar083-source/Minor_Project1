@@ -2,393 +2,361 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-  <title><%= job.title %> - HireConnect</title>
+    <title><%= job.title %> - HireConnect</title>
 
-  <link rel="stylesheet"
-    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-  <link rel="stylesheet" href="/user/userdashboard.css">
+    <link rel="stylesheet" href="/user/userdashboard.css">
+
+    <style>
+        .apply-form {
+            margin: 0;
+        }
+
+        .apply-button {
+            cursor: pointer;
+            border: none;
+            font-family: inherit;
+            font-size: 13px;
+        }
+
+        .job-details-grid {
+            display: grid;
+            grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        @media (max-width: 720px) {
+            .job-details-grid {
+                grid-template-columns: minmax(0, 1fr);
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-  <%- include('../partials/navbar', { active: 'jobs' }) %>
+<%- include('../partials/navbar', { active: 'jobs' }) %>
 
-  <main class="main-container">
+<main class="main-container">
 
-    <!-- Back Navigation -->
     <div style="margin-bottom:22px;">
-      <a href="/jobs"
-        style="text-decoration:none; color:var(--text-muted); font-size:13px;">
-        <i class="fa-solid fa-arrow-left"></i> Back to Explore Jobs
-      </a>
+        <a href="/jobs"
+           style="text-decoration:none;color:var(--text-muted);font-size:13px;">
+            <i class="fa-solid fa-arrow-left"></i> Back to Explore Jobs
+        </a>
     </div>
 
     <!-- Job Header -->
     <section class="app-item"
-      style="display:block; padding:25px; margin-bottom:20px;">
+             style="display:block;padding:25px;margin-bottom:20px;">
 
-      <div style="display:flex; align-items:flex-start; gap:16px;
-        flex-wrap:wrap;">
+        <div style="display:flex;align-items:flex-start;gap:16px;flex-wrap:wrap;">
 
-        <div style="width:58px; height:58px; flex-shrink:0;
-          display:flex; align-items:center; justify-content:center;
-          background:#fff0e8; color:#ff5a1f; border-radius:14px;
-          font-size:24px;">
-          <i class="fa-solid fa-briefcase"></i>
+            <div style="width:58px;height:58px;flex-shrink:0;
+                        display:flex;align-items:center;justify-content:center;
+                        background:#fff0e8;color:#ff5a1f;border-radius:14px;
+                        font-size:24px;">
+                <i class="fa-solid fa-briefcase"></i>
+            </div>
+
+            <div style="flex:1;min-width:200px;">
+
+                <div style="display:flex;align-items:center;flex-wrap:wrap;
+                            gap:9px;margin-bottom:8px;">
+
+                    <h1 class="page-title" style="font-size:26px;margin:0;">
+                        <%= job.title %>
+                    </h1>
+
+                    <% if (job.status === "Open") { %>
+                        <span class="stat-tag tag-green">Open</span>
+                    <% } %>
+                </div>
+
+                <p style="font-size:14px;color:var(--text-muted);margin:0 0 16px;">
+                    <i class="fa-solid fa-building"></i>
+                    <%= job.department || "Department not specified" %>
+                </p>
+
+                <div style="display:flex;flex-wrap:wrap;gap:17px;
+                            font-size:13px;color:var(--text-muted);">
+
+                    <span>
+                        <i class="fa-solid fa-location-dot"></i>
+                        <%= job.location || "Location not specified" %>
+                    </span>
+
+                    <span>
+                        <i class="fa-solid fa-house-laptop"></i>
+                        <%= job.locationType || "Not specified" %>
+                    </span>
+
+                    <span>
+                        <i class="fa-solid fa-briefcase"></i>
+                        <%= job.employmentType || "Not specified" %>
+                    </span>
+
+                </div>
+            </div>
         </div>
 
-        <div style="flex:1; min-width:200px;">
+        <!-- Job Information -->
+        <div style="display:flex;flex-wrap:wrap;gap:10px;margin-top:24px;
+                    padding-top:20px;border-top:1px solid #eee;">
 
-          <div style="display:flex; align-items:center;
-            flex-wrap:wrap; gap:9px; margin-bottom:8px;">
+            <div style="flex:1;min-width:140px;padding:12px;background:#faf9f6;border-radius:10px;">
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:7px;">
+                    <i class="fa-solid fa-money-bill-wave"></i> Salary
+                </div>
+                <strong style="font-size:14px;color:var(--text-main);">
+                    <%= job.salary || "Not specified" %>
+                </strong>
+            </div>
 
-            <h1 class="page-title"
-              style="font-size:26px; margin:0;">
-              <%= job.title %>
-            </h1>
+            <div style="flex:1;min-width:140px;padding:12px;background:#faf9f6;border-radius:10px;">
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:7px;">
+                    <i class="fa-solid fa-user-tie"></i> Experience Level
+                </div>
+                <strong style="font-size:14px;color:var(--text-main);">
+                    <%= job.experienceLevel || "Not specified" %>
+                </strong>
+            </div>
 
-            <% if (job.status === 'Open') { %>
-              <span class="stat-tag tag-green">Open</span>
-            <% } %>
-          </div>
+            <div style="flex:1;min-width:140px;padding:12px;background:#faf9f6;border-radius:10px;">
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:7px;">
+                    <i class="fa-solid fa-users"></i> Vacancies
+                </div>
+                <strong style="font-size:14px;color:var(--text-main);">
+                    <%= job.vacancies || "Not specified" %>
+                </strong>
+            </div>
 
-          <p style="font-size:14px; color:var(--text-muted); margin:0 0 16px;">
-            <i class="fa-solid fa-building"></i>
-            <%= job.department || 'Department not specified' %>
-          </p>
-
-          <div style="display:flex; flex-wrap:wrap; gap:17px;
-            font-size:13px; color:var(--text-muted);">
-
-            <span>
-              <i class="fa-solid fa-location-dot"></i>
-              <%= job.location || 'Location not specified' %>
-            </span>
-
-            <span>
-              <i class="fa-solid fa-house-laptop"></i>
-              <%= job.locationType || 'Work arrangement not specified' %>
-            </span>
-
-            <span>
-              <i class="fa-solid fa-briefcase"></i>
-              <%= job.employmentType || 'Employment type not specified' %>
-            </span>
-          </div>
+            <div style="flex:1;min-width:140px;padding:12px;background:#faf9f6;border-radius:10px;">
+                <div style="font-size:12px;color:var(--text-muted);margin-bottom:7px;">
+                    <i class="fa-regular fa-calendar"></i> Application Deadline
+                </div>
+                <strong style="font-size:14px;color:var(--text-main);">
+                    <%= job.applicationDeadline
+                        ? new Date(job.applicationDeadline).toLocaleDateString("en-IN", {
+                            day: "2-digit",
+                            month: "short",
+                            year: "numeric"
+                        })
+                        : "Not specified" %>
+                </strong>
+            </div>
         </div>
 
-      </div>
+        <!-- Apply Button: POST request -->
+        <div style="margin-top:22px;display:flex;gap:12px;flex-wrap:wrap;">
 
-      <div style="display:flex; flex-wrap:wrap; gap:10px;
-        margin-top:24px; padding-top:20px; border-top:1px solid #eee;">
+            <form class="apply-form"
+                  action="/jobs/<%= job._id %>/apply"
+                  method="POST">
 
-        <div style="flex:1; min-width:140px; padding:12px;
-          background:#faf9f6; border-radius:10px;">
+                <button type="submit"
+                        class="btn-resume-builder apply-button">
+                    <i class="fa-solid fa-paper-plane"></i>
+                    Apply Now
+                </button>
+            </form>
 
-          <div style="font-size:12px; color:var(--text-muted); margin-bottom:7px;">
-            <i class="fa-solid fa-money-bill-wave"></i> Salary
-          </div>
-
-          <strong style="font-size:14px; color:var(--text-main);">
-            <%= job.salary || 'Not specified' %>
-          </strong>
+            <a href="/jobs"
+               style="display:inline-block;padding:12px 18px;border:1px solid #e5e5e5;
+                      border-radius:9px;color:var(--text-main);
+                      text-decoration:none;font-size:13px;">
+                <i class="fa-solid fa-arrow-left"></i> Browse Other Jobs
+            </a>
         </div>
-
-        <div style="flex:1; min-width:140px; padding:12px;
-          background:#faf9f6; border-radius:10px;">
-
-          <div style="font-size:12px; color:var(--text-muted); margin-bottom:7px;">
-            <i class="fa-solid fa-user-tie"></i> Experience Level
-          </div>
-
-          <strong style="font-size:14px; color:var(--text-main);">
-            <%= job.experienceLevel || 'Not specified' %>
-          </strong>
-        </div>
-
-        <div style="flex:1; min-width:140px; padding:12px;
-          background:#faf9f6; border-radius:10px;">
-
-          <div style="font-size:12px; color:var(--text-muted); margin-bottom:7px;">
-            <i class="fa-solid fa-users"></i> Vacancies
-          </div>
-
-          <strong style="font-size:14px; color:var(--text-main);">
-            <%= job.vacancies || 'Not specified' %>
-          </strong>
-        </div>
-
-        <div style="flex:1; min-width:140px; padding:12px;
-          background:#faf9f6; border-radius:10px;">
-
-          <div style="font-size:12px; color:var(--text-muted); margin-bottom:7px;">
-            <i class="fa-regular fa-calendar"></i> Application Deadline
-          </div>
-
-          <strong style="font-size:14px; color:var(--text-main);">
-            <%= job.applicationDeadline
-              ? new Date(job.applicationDeadline).toLocaleDateString('en-IN', {
-                  day: '2-digit',
-                  month: 'short',
-                  year: 'numeric'
-                })
-              : 'Not specified' %>
-          </strong>
-        </div>
-
-      </div>
-
-      <!-- Apply Button -->
-      <div style="margin-top:22px; display:flex; gap:12px; flex-wrap:wrap;">
-
-        <a href="/jobs/<%= job._id %>/apply"
-          class="btn-resume-builder"
-          style="display:inline-block; text-decoration:none; text-align:center;">
-          <i class="fa-solid fa-paper-plane"></i> Apply Now
-        </a>
-
-        <a href="/jobs"
-          style="display:inline-block; padding:12px 18px;
-          border:1px solid #e5e5e5; border-radius:9px;
-          color:var(--text-main); text-decoration:none; font-size:13px;">
-          <i class="fa-solid fa-arrow-left"></i> Browse Other Jobs
-        </a>
-
-      </div>
-
     </section>
 
     <!-- Main Content and Sidebar -->
-    <div style="display:grid; grid-template-columns:minmax(0, 2fr) minmax(220px, 1fr);
-      gap:20px; align-items:start;">
+    <div class="job-details-grid">
 
-      <div>
+        <div>
 
-        <!-- Job Description -->
-        <section class="app-item"
-          style="display:block; padding:23px; margin-bottom:20px;">
+            <!-- Job Description -->
+            <section class="app-item"
+                     style="display:block;padding:23px;margin-bottom:20px;">
 
-          <h2 style="font-size:18px; color:var(--text-main); margin:0 0 15px;">
-            <i class="fa-solid fa-file-lines"
-              style="color:#ff5a1f; margin-right:8px;"></i>
-            Job Description
-          </h2>
+                <h2 style="font-size:18px;color:var(--text-main);margin:0 0 15px;">
+                    <i class="fa-solid fa-file-lines"
+                       style="color:#ff5a1f;margin-right:8px;"></i>
+                    Job Description
+                </h2>
 
-          <p style="font-size:13px; color:var(--text-muted);
-            line-height:1.9; white-space:pre-line; margin:0;">
-            <%= job.description || 'The recruiter has not added a job description yet.' %>
-          </p>
+                <p style="font-size:13px;color:var(--text-muted);line-height:1.9;
+                          white-space:pre-line;margin:0;"><%= job.description || "The recruiter has not added a job description yet." %></p>
+            </section>
 
-        </section>
+            <!-- Requirements -->
+            <section class="app-item"
+                     style="display:block;padding:23px;margin-bottom:20px;">
 
-        <!-- Requirements -->
-        <section class="app-item"
-          style="display:block; padding:23px; margin-bottom:20px;">
+                <h2 style="font-size:18px;color:var(--text-main);margin:0 0 15px;">
+                    <i class="fa-solid fa-list-check"
+                       style="color:#ff5a1f;margin-right:8px;"></i>
+                    Requirements and Qualifications
+                </h2>
 
-          <h2 style="font-size:18px; color:var(--text-main); margin:0 0 15px;">
-            <i class="fa-solid fa-list-check"
-              style="color:#ff5a1f; margin-right:8px;"></i>
-            Requirements and Qualifications
-          </h2>
+                <% if (job.requirements) { %>
+                    <div style="font-size:13px;color:var(--text-muted);
+                                line-height:1.9;white-space:pre-line;"><%= job.requirements %></div>
+                <% } else { %>
+                    <p style="font-size:13px;color:var(--text-muted);margin:0;">
+                        Specific requirements have not been provided by the recruiter.
+                    </p>
+                <% } %>
+            </section>
 
-          <% if (job.requirements) { %>
+            <!-- Required Skills -->
+            <section class="app-item"
+                     style="display:block;padding:23px;margin-bottom:20px;">
 
-            <div style="font-size:13px; color:var(--text-muted);
-              line-height:1.9; white-space:pre-line;">
-              <%= job.requirements %>
-            </div>
+                <h2 style="font-size:18px;color:var(--text-main);margin:0 0 16px;">
+                    <i class="fa-solid fa-code"
+                       style="color:#ff5a1f;margin-right:8px;"></i>
+                    Required Skills
+                </h2>
 
-          <% } else { %>
+                <% if (job.skills && job.skills.length > 0) { %>
+                    <div style="display:flex;flex-wrap:wrap;gap:9px;">
+                        <% job.skills.forEach(skill => { %>
+                            <span class="stat-tag"><%= skill %></span>
+                        <% }) %>
+                    </div>
+                <% } else { %>
+                    <p style="font-size:13px;color:var(--text-muted);margin:0;">
+                        Required skills have not been specified.
+                    </p>
+                <% } %>
+            </section>
 
-            <p style="font-size:13px; color:var(--text-muted); margin:0;">
-              Specific requirements have not been provided by the recruiter.
-            </p>
+            <!-- Benefits -->
+            <section class="app-item"
+                     style="display:block;padding:23px;margin-bottom:20px;">
 
-          <% } %>
+                <h2 style="font-size:18px;color:var(--text-main);margin:0 0 15px;">
+                    <i class="fa-solid fa-gift"
+                       style="color:#ff5a1f;margin-right:8px;"></i>
+                    Benefits and Perks
+                </h2>
 
-        </section>
+                <% if (job.benefits) { %>
+                    <p style="font-size:13px;color:var(--text-muted);line-height:1.9;
+                              white-space:pre-line;margin:0;"><%= job.benefits %></p>
+                <% } else { %>
+                    <p style="font-size:13px;color:var(--text-muted);margin:0;">
+                        Benefits have not been specified by the recruiter.
+                    </p>
+                <% } %>
+            </section>
+        </div>
 
-        <!-- Required Skills -->
-        <section class="app-item"
-          style="display:block; padding:23px; margin-bottom:20px;">
+        <!-- Sidebar -->
+        <aside>
 
-          <h2 style="font-size:18px; color:var(--text-main); margin:0 0 16px;">
-            <i class="fa-solid fa-code"
-              style="color:#ff5a1f; margin-right:8px;"></i>
-            Required Skills
-          </h2>
+            <section class="app-item"
+                     style="display:block;padding:20px;margin-bottom:20px;">
 
-          <% if (job.skills && job.skills.length > 0) { %>
+                <h3 style="font-size:16px;color:var(--text-main);margin:0 0 18px;">
+                    Job Summary
+                </h3>
 
-            <div style="display:flex; flex-wrap:wrap; gap:9px;">
+                <div style="margin-bottom:16px;">
+                    <div style="font-size:12px;color:var(--text-muted);margin-bottom:5px;">
+                        Job Department
+                    </div>
+                    <strong style="font-size:13px;color:var(--text-main);">
+                        <%= job.department || "Not specified" %>
+                    </strong>
+                </div>
 
-              <% job.skills.forEach(skill => { %>
-                <span class="stat-tag"><%= skill %></span>
-              <% }) %>
+                <div style="margin-bottom:16px;">
+                    <div style="font-size:12px;color:var(--text-muted);margin-bottom:5px;">
+                        Employment Type
+                    </div>
+                    <strong style="font-size:13px;color:var(--text-main);">
+                        <%= job.employmentType || "Not specified" %>
+                    </strong>
+                </div>
 
-            </div>
+                <div style="margin-bottom:16px;">
+                    <div style="font-size:12px;color:var(--text-muted);margin-bottom:5px;">
+                        Work Arrangement
+                    </div>
+                    <strong style="font-size:13px;color:var(--text-main);">
+                        <%= job.locationType || "Not specified" %>
+                    </strong>
+                </div>
 
-          <% } else { %>
+                <div style="margin-bottom:16px;">
+                    <div style="font-size:12px;color:var(--text-muted);margin-bottom:5px;">
+                        Experience
+                    </div>
+                    <strong style="font-size:13px;color:var(--text-main);">
+                        <%= job.experienceLevel || "Not specified" %>
+                    </strong>
+                </div>
 
-            <p style="font-size:13px; color:var(--text-muted); margin:0;">
-              Required skills have not been specified.
-            </p>
+                <div>
+                    <div style="font-size:12px;color:var(--text-muted);margin-bottom:5px;">
+                        Posted On
+                    </div>
+                    <strong style="font-size:13px;color:var(--text-main);">
+                        <%= job.createdAt
+                            ? new Date(job.createdAt).toLocaleDateString("en-IN")
+                            : "Not available" %>
+                    </strong>
+                </div>
+            </section>
 
-          <% } %>
+            <!-- Application Reminder -->
+            <section class="app-item" style="display:block;padding:20px;">
 
-        </section>
+                <div style="font-size:23px;color:#ff5a1f;margin-bottom:12px;">
+                    <i class="fa-solid fa-lightbulb"></i>
+                </div>
 
-        <!-- Benefits -->
-        <section class="app-item"
-          style="display:block; padding:23px; margin-bottom:20px;">
+                <h3 style="font-size:15px;color:var(--text-main);margin:0 0 10px;">
+                    Ready to apply?
+                </h3>
 
-          <h2 style="font-size:18px; color:var(--text-main); margin:0 0 15px;">
-            <i class="fa-solid fa-gift"
-              style="color:#ff5a1f; margin-right:8px;"></i>
-            Benefits and Perks
-          </h2>
+                <p style="font-size:12px;line-height:1.8;color:var(--text-muted);
+                          margin:0 0 16px;">
+                    Review the requirements and make sure your resume highlights
+                    the skills relevant to this role.
+                </p>
 
-          <% if (job.benefits) { %>
+                <!-- Second Apply Button: POST request -->
+                <form class="apply-form"
+                      action="/jobs/<%= job._id %>/apply"
+                      method="POST">
 
-            <p style="font-size:13px; color:var(--text-muted);
-              line-height:1.9; white-space:pre-line; margin:0;">
-              <%= job.benefits %>
-            </p>
-
-          <% } else { %>
-
-            <p style="font-size:13px; color:var(--text-muted); margin:0;">
-              Benefits have not been specified by the recruiter.
-            </p>
-
-          <% } %>
-
-        </section>
-
-      </div>
-
-      <!-- Sidebar -->
-      <aside>
-
-        <!-- Job Summary -->
-        <section class="app-item"
-          style="display:block; padding:20px; margin-bottom:20px;">
-
-          <h3 style="font-size:16px; color:var(--text-main); margin:0 0 18px;">
-            Job Summary
-          </h3>
-
-          <div style="margin-bottom:16px;">
-            <div style="font-size:12px; color:var(--text-muted); margin-bottom:5px;">
-              Job Department
-            </div>
-            <strong style="font-size:13px; color:var(--text-main);">
-              <%= job.department || 'Not specified' %>
-            </strong>
-          </div>
-
-          <div style="margin-bottom:16px;">
-            <div style="font-size:12px; color:var(--text-muted); margin-bottom:5px;">
-              Employment Type
-            </div>
-            <strong style="font-size:13px; color:var(--text-main);">
-              <%= job.employmentType || 'Not specified' %>
-            </strong>
-          </div>
-
-          <div style="margin-bottom:16px;">
-            <div style="font-size:12px; color:var(--text-muted); margin-bottom:5px;">
-              Work Arrangement
-            </div>
-            <strong style="font-size:13px; color:var(--text-main);">
-              <%= job.locationType || 'Not specified' %>
-            </strong>
-          </div>
-
-          <div style="margin-bottom:16px;">
-            <div style="font-size:12px; color:var(--text-muted); margin-bottom:5px;">
-              Experience
-            </div>
-            <strong style="font-size:13px; color:var(--text-main);">
-              <%= job.experienceLevel || 'Not specified' %>
-            </strong>
-          </div>
-
-          <div>
-            <div style="font-size:12px; color:var(--text-muted); margin-bottom:5px;">
-              Posted On
-            </div>
-            <strong style="font-size:13px; color:var(--text-main);">
-              <%= job.createdAt
-                ? new Date(job.createdAt).toLocaleDateString('en-IN')
-                : 'Not available' %>
-            </strong>
-          </div>
-
-        </section>
-
-        <!-- Application Reminder -->
-        <section class="app-item"
-          style="display:block; padding:20px;">
-
-          <div style="font-size:23px; color:#ff5a1f; margin-bottom:12px;">
-            <i class="fa-solid fa-lightbulb"></i>
-          </div>
-
-          <h3 style="font-size:15px; color:var(--text-main); margin:0 0 10px;">
-            Ready to apply?
-          </h3>
-
-          <p style="font-size:12px; line-height:1.8;
-            color:var(--text-muted); margin:0 0 16px;">
-            Review the requirements and make sure your resume highlights
-            the skills relevant to this role.
-          </p>
-
-          <a href="/jobs/<%= job._id %>/apply"
-            class="btn-resume-builder"
-            style="display:block; text-align:center; text-decoration:none;">
-            Apply for this Job
-          </a>
-
-        </section>
-
-      </aside>
-
+                    <button type="submit"
+                            class="btn-resume-builder apply-button"
+                            style="display:block;width:100%;">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        Apply for this Job
+                    </button>
+                </form>
+            </section>
+        </aside>
     </div>
 
-    <!-- Bottom Navigation -->
-    <div style="text-align:center; margin:28px 0 10px;">
-      <a href="/jobs"
-        style="font-size:13px; text-decoration:none; color:var(--text-muted);">
-        <i class="fa-solid fa-arrow-left"></i> Return to All Jobs
-      </a>
+    <div style="text-align:center;margin:28px 0 10px;">
+        <a href="/jobs"
+           style="font-size:13px;text-decoration:none;color:var(--text-muted);">
+            <i class="fa-solid fa-arrow-left"></i> Return to All Jobs
+        </a>
     </div>
 
-  </main>
-
-  <!-- Responsive layout adjustment without editing the CSS file -->
-  <script>
-    const detailsGrid = document.querySelector(
-      'main > div[style*="grid-template-columns"]'
-    );
-
-    function adjustDetailsLayout() {
-      if (detailsGrid) {
-        detailsGrid.style.gridTemplateColumns =
-          window.innerWidth <= 720
-            ? "minmax(0, 1fr)"
-            : "minmax(0, 2fr) minmax(220px, 1fr)";
-      }
-    }
-
-    window.addEventListener("resize", adjustDetailsLayout);
-    adjustDetailsLayout();
-  </script>
-
+</main>
 </body>
 </html>
