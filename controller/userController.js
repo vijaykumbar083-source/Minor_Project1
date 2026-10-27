@@ -1,8 +1,8 @@
-
 const Resume = require("../models/resumeModel");
 const UploadedResume = require("../models/resume");
 const Application = require("../models/application");
 const User = require("../models/usermodel");
+const UserProfile = require("../models/userProfile");
 //HOME
 
 exports.home = (req, res) => {
