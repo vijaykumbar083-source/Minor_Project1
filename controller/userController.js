@@ -3,6 +3,8 @@
     const Application = require("../models/application");
     const User = require("../models/usermodel");
     const UserProfile = require("../models/userProfile");
+    const ResumeRanking = require("../models/resumeRanking");
+const { rankApplication } = require("../services/resumeRankingService");
     //HOME
 
     exports.home = (req, res) => {
@@ -219,99 +221,138 @@
 
 
 
-    exports.applyJob = async (req, res) => {
-        try {
-            const userId = req.session.userId;
-            const jobId = req.params.id;
-            const { resumeId, resumeModel } = req.body;
+   
+exports.applyJob = async (req, res) => {
+    try {
+        const userId = req.session.userId;
+        const jobId = req.params.id;
+        const { resumeId, resumeModel } = req.body;
 
-            if (!userId) {
-                return res.redirect("/login");
+        if (!userId) {
+            return res.redirect("/login");
+        }
+
+        const job = await Job.findOne({
+            _id: jobId,
+            status: "Open",
+            applicationDeadline: {
+                $gte: new Date(new Date().setHours(0, 0, 0, 0))
             }
+        });
 
-            const job = await Job.findOne({
-                _id: jobId,
-                status: "Open",
-                applicationDeadline: {
-                    $gte: new Date(new Date().setHours(0, 0, 0, 0))
-                }
-            });
-
-            if (!job) {
-                return res.status(404).send(
-                    "This job is no longer available."
-                );
-            }
-
-            if (String(job.recruiter) === String(userId)) {
-                return res.status(403).send(
-                    "You cannot apply to your own job."
-                );
-            }
-
-            if (!resumeId ||
-                !["Resume", "UploadedResume"].includes(resumeModel)) {
-                return res.redirect(
-                    `/jobs/${jobId}?resumeRequired=1`
-                );
-            }
-
-            // Verify that the selected resume belongs to this user.
-            let selectedResume;
-
-            if (resumeModel === "Resume") {
-                selectedResume = await Resume.findOne({
-                    _id: resumeId,
-                    user: userId
-                }).select("_id");
-            } else {
-                selectedResume = await UploadedResume.findOne({
-                    _id: resumeId,
-                    userId: userId
-                }).select("_id");
-            }
-
-            if (!selectedResume) {
-                return res.status(400).send(
-                    "Invalid resume selection. Please select your own resume."
-                );
-            }
-
-            const existingApplication = await Application.findOne({
-                job: job._id,
-                applicant: userId
-            });
-
-            if (existingApplication) {
-                return res.redirect("/applications?alreadyApplied=1");
-            }
-
-            await Application.create({
-                job: job._id,
-                applicant: userId,
-                recruiter: job.recruiter,
-                resume: selectedResume._id,
-                resumeModel,
-                status: "Applied"
-            });
-
-            return res.redirect("/applications?success=1");
-
-        } catch (error) {
-            if (error.code === 11000) {
-                return res.redirect("/applications?alreadyApplied=1");
-            }
-
-            if (error.name === "CastError") {
-                return res.status(400).send("Invalid job or resume ID.");
-            }
-
-            console.error("Apply job error:", error);
-            return res.status(500).send(
-                "Unable to submit your application."
+        if (!job) {
+            return res.status(404).send(
+                "This job is no longer available."
             );
         }
-    };
+
+        if (String(job.recruiter) === String(userId)) {
+            return res.status(403).send(
+                "You cannot apply to your own job."
+            );
+        }
+
+        if (
+            !resumeId ||
+            !["Resume", "UploadedResume"].includes(resumeModel)
+        ) {
+            return res.redirect(`/jobs/${jobId}?resumeRequired=1`);
+        }
+
+        // Verify that the selected resume belongs to this user.
+        let selectedResume;
+
+        if (resumeModel === "Resume") {
+            selectedResume = await Resume.findOne({
+                _id: resumeId,
+                user: userId
+            }).select("_id");
+        } else {
+            selectedResume = await UploadedResume.findOne({
+                _id: resumeId,
+                userId: userId
+            }).select("_id");
+        }
+
+        if (!selectedResume) {
+            return res.status(400).send(
+                "Invalid resume selection. Please select your own resume."
+            );
+        }
+
+        // Prevent duplicate applications.
+        const existingApplication = await Application.findOne({
+            job: job._id,
+            applicant: userId
+        });
+
+        if (existingApplication) {
+            return res.redirect("/applications?alreadyApplied=1");
+        }
+
+        // 1. Save the application first.
+        const application = await Application.create({
+            job: job._id,
+            applicant: userId,
+            recruiter: job.recruiter,
+            resume: selectedResume._id,
+            resumeModel,
+            status: "Applied"
+        });
+
+        // 2. Decide the ranking algorithm for this job.
+        const candidateType =
+            job.experienceLevel === "Fresher" ||
+            job.experienceLevel === "Entry-level"
+                ? "Fresher"
+                : "Experienced";
+
+        const algorithm =
+            candidateType === "Fresher"
+                ? "FRESH-PROOF"
+                : "AHEAD-Rank";
+
+        // 3. Create a Pending ranking record.
+        await ResumeRanking.create({
+            application: application._id,
+            job: job._id,
+            applicant: userId,
+            candidateType,
+            algorithm,
+            analysisStatus: "Pending"
+        });
+
+        // 4. Start ranking in the background.
+        // The application response does not wait for Gemini.
+        setImmediate(() => {
+            rankApplication(application._id).catch(error => {
+                console.error(
+                    "Background ranking error:",
+                    error.message
+                );
+            });
+        });
+
+        // 5. Return to the applicant immediately.
+        return res.redirect("/applications?success=1");
+
+    } catch (error) {
+        if (error.code === 11000) {
+            return res.redirect("/applications?alreadyApplied=1");
+        }
+
+        if (error.name === "CastError") {
+            return res.status(400).send("Invalid job or resume ID.");
+        }
+
+        console.error("Apply job error:", error);
+
+        return res.status(500).send(
+            "Unable to submit your application."
+        );
+    }
+};
+
 
 
 
