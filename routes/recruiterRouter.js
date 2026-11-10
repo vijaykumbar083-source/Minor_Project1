@@ -31,6 +31,12 @@ router.post("/edit_job/:id", isRecruiter, Controller.update_job);
 
 // VIEW APPLICANTS
 router.get("/view_applicants", isRecruiter, Controller.view_applicants);
+//Rank applicant
+router.post(
+    "/rank_all_applicants/:jobId",
+    isRecruiter,
+    Controller.rank_all_applicants
+);
 
 // UPDATE APPLICATION STATUS
 router.post(

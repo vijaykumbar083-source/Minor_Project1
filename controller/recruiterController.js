@@ -4,54 +4,55 @@ const Job = require("../models/job");
 const Application = require("../models/application");
 const Resume = require("../models/resumeModel");
 const UploadedResume = require("../models/resume");
+const ResumeRanking = require("../models/resumeRanking");
 
-// RECRUITERDASHBOARD 
-exports.recruiter_dashboard=(req,res)=>{
+
+// =====================================
+// RECRUITER DASHBOARD
+// =====================================
+
+exports.recruiter_dashboard = (req, res) => {
     console.log("recruiter_dashboard");
-    console.log(req.url,req.body);
+    console.log(req.url, req.body);
+
     res.render("recruiter/recruiterDashboard");
-}
-
-// Delete Job
-
-exports.delete_job = async (req, res) => {
-  try {
-    console.log("DELETE JOB REQUEST:", req.params.id);
-    console.log("RECRUITER ID:", req.session.userId);
-
-    const deletedJob = await Job.findOneAndDelete({
-      _id: req.params.id,
-      recruiter: req.session.userId
-    });
-
-    if (!deletedJob) {
-      console.log("Job not found or recruiter does not own it.");
-
-      return res.status(404).send(
-        "Job not found or it does not belong to your account."
-      );
-    }
-
-    console.log("JOB DELETED:", deletedJob._id);
-
-    return res.redirect(
-      "/recruiter_dashboard/manage_jobs?saved=deleted"
-    );
-  } catch (error) {
-    console.error("DELETE JOB ERROR:", error);
-
-    return res.status(500).send(
-      "Unable to delete job."
-    );
-  }
 };
 
 
-//Manage Jobs
+// =====================================
+// DELETE JOB
+// =====================================
+
+exports.delete_job = async (req, res) => {
+    try {
+        const deletedJob = await Job.findOneAndDelete({
+            _id: req.params.id,
+            recruiter: req.session.userId
+        });
+
+        if (!deletedJob) {
+            return res.status(404).send(
+                "Job not found or it does not belong to your account."
+            );
+        }
+
+        return res.redirect(
+            "/recruiter_dashboard/manage_jobs?saved=deleted"
+        );
+
+    } catch (error) {
+        console.error("DELETE JOB ERROR:", error);
+        return res.status(500).send("Unable to delete job.");
+    }
+};
+
+
+// =====================================
+// MANAGE JOBS
+// =====================================
 
 exports.manage_jobs = async (req, res) => {
     try {
-        
         const jobs = await Job.find({
             recruiter: req.session.userId
         }).sort({ createdAt: -1 });
@@ -59,8 +60,9 @@ exports.manage_jobs = async (req, res) => {
         res.render("recruiter/manage_jobs", {
             active: "manage_jobs",
             jobs,
-           saved: req.query.saved || false
+            saved: req.query.saved || false
         });
+
     } catch (error) {
         console.error("Error loading jobs:", error);
         res.status(500).send("Unable to load jobs.");
@@ -68,8 +70,10 @@ exports.manage_jobs = async (req, res) => {
 };
 
 
+// =====================================
+// EDIT JOB
+// =====================================
 
-//EDIT JOB - LOAD EXISTING JOB
 exports.edit_job = async (req, res) => {
     try {
         const job = await Job.findOne({
@@ -93,7 +97,10 @@ exports.edit_job = async (req, res) => {
 };
 
 
-//UPDATE JOB 
+// =====================================
+// UPDATE JOB
+// =====================================
+
 exports.update_job = async (req, res) => {
     try {
         const {
@@ -128,7 +135,9 @@ exports.update_job = async (req, res) => {
             !description?.trim() ||
             skillsArray.length === 0
         ) {
-            return res.status(400).send("Please fill in all required fields.");
+            return res.status(400).send(
+                "Please fill in all required fields."
+            );
         }
 
         const deadline = new Date(applicationDeadline);
@@ -137,13 +146,17 @@ exports.update_job = async (req, res) => {
             Number.isNaN(deadline.getTime()) ||
             deadline < new Date(new Date().setHours(0, 0, 0, 0))
         ) {
-            return res.status(400).send("Please select a valid application deadline.");
+            return res.status(400).send(
+                "Please select a valid application deadline."
+            );
         }
 
         const vacancyCount = Number(vacancies);
 
         if (!Number.isInteger(vacancyCount) || vacancyCount < 1) {
-            return res.status(400).send("Vacancies must be at least 1.");
+            return res.status(400).send(
+                "Vacancies must be at least 1."
+            );
         }
 
         const updatedJob = await Job.findOneAndUpdate(
@@ -179,23 +192,37 @@ exports.update_job = async (req, res) => {
             return res.status(404).send("Job not found.");
         }
 
-        return res.redirect("/recruiter_dashboard/manage_jobs?saved=2");
+        return res.redirect(
+            "/recruiter_dashboard/manage_jobs?saved=2"
+        );
 
     } catch (error) {
         console.error("Error updating job:", error);
-        return res.status(500).send("Unable to update job. Please try again.");
+        return res.status(500).send(
+            "Unable to update job. Please try again."
+        );
     }
 };
 
 
-// POST JOB
+// =====================================
+// POST JOB PAGE
+// =====================================
+
 exports.post_job = (req, res) => {
     console.log("post_job");
     console.log(req.url, req.body);
-    res.render("recruiter/post_job", { active: "manage_jobs" });
+
+    res.render("recruiter/post_job", {
+        active: "manage_jobs"
+    });
 };
 
-// POST JOB - SAVE JOB TO DATABASE
+
+// =====================================
+// CREATE JOB
+// =====================================
+
 exports.createJob = async (req, res) => {
     try {
         const {
@@ -215,12 +242,10 @@ exports.createJob = async (req, res) => {
             benefits
         } = req.body;
 
-        // Convert comma-separated skills into an array
         const skillsArray = skills
             ? skills.split(",").map(skill => skill.trim()).filter(Boolean)
             : [];
 
-        // Validate required fields
         if (
             !title?.trim() ||
             !department?.trim() ||
@@ -232,18 +257,30 @@ exports.createJob = async (req, res) => {
             !description?.trim() ||
             skillsArray.length === 0
         ) {
-            return res.status(400).send("Please fill in all required fields.");
+            return res.status(400).send(
+                "Please fill in all required fields."
+            );
         }
 
-        // Validate deadline
         const deadline = new Date(applicationDeadline);
 
-        if (Number.isNaN(deadline.getTime()) ||
-            deadline < new Date(new Date().setHours(0, 0, 0, 0))) {
-            return res.status(400).send("Please select a valid application deadline.");
+        if (
+            Number.isNaN(deadline.getTime()) ||
+            deadline < new Date(new Date().setHours(0, 0, 0, 0))
+        ) {
+            return res.status(400).send(
+                "Please select a valid application deadline."
+            );
         }
 
-        // Save job in MongoDB
+        const vacancyCount = Number(vacancies);
+
+        if (!Number.isInteger(vacancyCount) || vacancyCount < 1) {
+            return res.status(400).send(
+                "Vacancies must be at least 1."
+            );
+        }
+
         const newJob = new Job({
             recruiter: req.session.userId,
             title: title.trim(),
@@ -252,7 +289,7 @@ exports.createJob = async (req, res) => {
             location: location.trim(),
             locationType,
             experienceLevel,
-            vacancies: Number(vacancies),
+            vacancies: vacancyCount,
             salary: salary?.trim() || "",
             priority: priority || "Normal",
             applicationDeadline: deadline,
@@ -265,191 +302,341 @@ exports.createJob = async (req, res) => {
 
         await newJob.save();
 
-        // Redirect after successful publishing
-        return res.redirect("/recruiter_dashboard/manage_jobs?saved=1");
+        return res.redirect(
+            "/recruiter_dashboard/manage_jobs?saved=1"
+        );
 
     } catch (error) {
         console.error("Error creating job:", error);
-        return res.status(500).send("Unable to publish the job. Please try again.");
+        return res.status(500).send(
+            "Unable to publish the job. Please try again."
+        );
     }
 };
 
 
-// VIEW APPLICANTS
+// =====================================
+// VIEW APPLICANTS + RESUME RANKINGS
+// =====================================
 
-/* =====================================
-   VIEW APPLICANTS
-===================================== */
-
- 
 
 exports.view_applicants = async (req, res) => {
-  try {
-    const { jobId } = req.query;
+    try {
+        const { jobId } = req.query;
 
-    // Require a selected job
-    if (!jobId) {
-      return res.redirect("/recruiter_dashboard/manage_jobs");
+        if (!jobId) {
+            return res.redirect(
+                "/recruiter_dashboard/manage_jobs"
+            );
+        }
+
+        // Verify that this job belongs to the logged-in recruiter
+        const selectedJob = await Job.findOne({
+            _id: jobId,
+            recruiter: req.session.userId
+        }).lean();
+
+        if (!selectedJob) {
+            return res.status(404).send("Job not found.");
+        }
+
+        // Fetch all applications for this job
+        const applications = await Application.find({
+            job: selectedJob._id,
+            recruiter: req.session.userId
+        })
+            .populate({
+                path: "applicant",
+                select: "firstName lastName email"
+            })
+            .populate({
+                path: "job",
+                select: "title department location employmentType skills description requirements experienceLevel"
+            })
+            .populate("resume")
+            .lean();
+
+        const validApplications = applications.filter(
+            application => application.applicant && application.job
+        );
+
+        // Fetch existing rankings
+        const rankings = await ResumeRanking.find({
+            application: {
+                $in: validApplications.map(application => application._id)
+            }
+        }).lean();
+
+        // Create a map for quick ranking lookup
+        const rankingMap = new Map(
+            rankings.map(ranking => [
+                String(ranking.application),
+                ranking
+            ])
+        );
+
+        // Sort by final score: highest to lowest.
+        // Applicants without a completed ranking appear last.
+        validApplications.sort((a, b) => {
+            const rankingA = rankingMap.get(String(a._id));
+            const rankingB = rankingMap.get(String(b._id));
+
+            const scoreA =
+                rankingA?.analysisStatus === "Completed"
+                    ? rankingA.finalScore
+                    : -1;
+
+            const scoreB =
+                rankingB?.analysisStatus === "Completed"
+                    ? rankingB.finalScore
+                    : -1;
+
+            if (scoreB !== scoreA) {
+                return scoreB - scoreA;
+            }
+
+            return new Date(b.createdAt) - new Date(a.createdAt);
+        });
+
+        return res.render("recruiter/view_applicants", {
+            active: "applicants",
+            applications: validApplications,
+            selectedJob,
+            rankings,
+            error: req.query.error === "1",
+            updated: req.query.updated === "1",
+            ranked: req.query.ranked === "1",
+            rankedAll: req.query.rankedAll === "1",
+            rankedCount: Number(req.query.rankedCount || 0),
+            failedCount: Number(req.query.failedCount || 0)
+        });
+
+    } catch (error) {
+        console.error("View applicants error:", error);
+
+        return res.status(500).send(
+            "Unable to load applicants."
+        );
     }
-
-    // Verify that this job belongs to the logged-in recruiter
-    const selectedJob = await Job.findOne({
-      _id: jobId,
-      recruiter: req.session.userId
-    }).lean();
-
-    if (!selectedJob) {
-      return res.status(404).send("Job not found.");
-    }
-
-    // Fetch only applications for this particular job
-    const applications = await Application.find({
-      job: selectedJob._id,
-      recruiter: req.session.userId
-    })
-      .populate({
-        path: "applicant",
-        select: "firstName lastName email"
-      })
-      .populate({
-        path: "job",
-        select: "title department location employmentType skills description requirements experienceLevel"
-      })
-      .populate({
-        path: "resume"
-      })
-      .sort({ createdAt: -1 })
-      .lean();
-
-    const validApplications = applications.filter(
-      application => application.applicant && application.job
-    );
-
-    return res.render("recruiter/view_applicants", {
-      active: "applicants",
-      applications: validApplications,
-      selectedJob,
-      error: req.query.error === "1",
-      updated: req.query.updated === "1"
-    });
-
-  } catch (error) {
-    console.error("View applicants error:", error);
-    return res.status(500).send("Unable to load applicants.");
-  }
 };
 
 
 
-//View Resume
+// =====================================
+// VIEW APPLICANT RESUME
+// =====================================
+
 exports.viewApplicantResume = async (req, res) => {
-  try {
-    const application = await Application.findOne({
-      _id: req.params.id,
-      recruiter: req.session.userId
-    }).lean();
+    try {
+        const application = await Application.findOne({
+            _id: req.params.id,
+            recruiter: req.session.userId
+        }).lean();
 
-    if (!application || !application.resume || !application.resumeModel) {
-      return res.status(404).send("Application or submitted resume not found.");
+        if (
+            !application ||
+            !application.resume ||
+            !application.resumeModel
+        ) {
+            return res.status(404).send(
+                "Application or submitted resume not found."
+            );
+        }
+
+        if (application.resumeModel === "UploadedResume") {
+            const uploadedResume = await UploadedResume.findOne({
+                _id: application.resume,
+                userId: application.applicant
+            });
+
+            if (!uploadedResume) {
+                return res.status(404).send(
+                    "Uploaded resume not found."
+                );
+            }
+
+            res.setHeader("Content-Type", "application/pdf");
+
+            res.setHeader(
+                "Content-Disposition",
+                `inline; filename="${String(
+                    uploadedResume.fileName || "resume.pdf"
+                ).replace(/["\\\r\n]/g, "_")}"`
+            );
+
+            return res.send(uploadedResume.resumeData);
+        }
+
+        if (application.resumeModel === "Resume") {
+            const builderResume = await Resume.findOne({
+                _id: application.resume,
+                user: application.applicant
+            }).lean();
+
+            if (!builderResume) {
+                return res.status(404).send(
+                    "Builder resume not found."
+                );
+            }
+
+            return res.render(
+                "recruiter/applicant_builder_resume",
+                {
+                    resume: builderResume
+                }
+            );
+        }
+
+        return res.status(400).send(
+            "Unsupported resume type."
+        );
+
+    } catch (error) {
+        console.error("View applicant resume error:", error);
+        return res.status(500).send(
+            "Unable to open applicant resume."
+        );
     }
-
-    if (application.resumeModel === "UploadedResume") {
-      const uploadedResume = await UploadedResume.findOne({
-        _id: application.resume,
-        userId: application.applicant
-      });
-
-      if (!uploadedResume) {
-        return res.status(404).send("Uploaded resume not found.");
-      }
-
-      res.setHeader("Content-Type", "application/pdf");
-      res.setHeader(
-        "Content-Disposition",
-        `inline; filename="${String(
-          uploadedResume.fileName || "resume.pdf"
-        ).replace(/["\\\r\n]/g, "_")}"`
-      );
-
-      return res.send(uploadedResume.resumeData);
-    }
-
-    if (application.resumeModel === "Resume") {
-      const builderResume = await Resume.findOne({
-        _id: application.resume,
-        user: application.applicant
-      }).lean();
-
-      if (!builderResume) {
-        return res.status(404).send("Builder resume not found.");
-      }
-
-      return res.render("recruiter/applicant_builder_resume", {
-        resume: builderResume
-      });
-    }
-
-    return res.status(400).send("Unsupported resume type.");
-  } catch (error) {
-    console.error("View applicant resume error:", error);
-    return res.status(500).send("Unable to open applicant resume.");
-  }
 };
 
 
-
-/* =====================================
-   UPDATE APPLICATION STATUS
-===================================== */
+// =====================================
+// UPDATE APPLICATION STATUS
+// =====================================
 
 exports.update_application_status = async (req, res) => {
-  try {
-    const { status } = req.body;
+    try {
+        const { status } = req.body;
 
-    const allowedStatuses = [
-      "Applied",
-      "Under Review",
-      "Shortlisted",
-      "Interview Scheduled",
-      "Rejected",
-      "Selected"
-    ];
+        const allowedStatuses = [
+            "Applied",
+            "Under Review",
+            "Shortlisted",
+            "Interview Scheduled",
+            "Rejected",
+            "Selected"
+        ];
 
-    if (!allowedStatuses.includes(status)) {
-      return res.status(400).send("Invalid application status.");
+        if (!allowedStatuses.includes(status)) {
+            return res.status(400).send(
+                "Invalid application status."
+            );
+        }
+
+        const application = await Application.findOne({
+            _id: req.params.id,
+            recruiter: req.session.userId
+        });
+
+        if (!application) {
+            return res.status(404).send(
+                "Application not found."
+            );
+        }
+
+        application.status = status;
+        await application.save();
+
+        return res.redirect(
+            `/recruiter_dashboard/view_applicants?jobId=${application.job}&updated=1`
+        );
+
+    } catch (error) {
+        console.error("Update application status error:", error);
+        return res.status(500).send(
+            "Unable to update application status."
+        );
     }
-
-    // Only allow the recruiter who owns the application to update it.
-    const application = await Application.findOne({
-      _id: req.params.id,
-      recruiter: req.session.userId
-    });
-
-    if (!application) {
-      return res.status(404).send("Application not found.");
-    }
-
-    application.status = status;
-    await application.save();
-
-    return res.redirect(
-  `/recruiter_dashboard/view_applicants?jobId=${application.job}&updated=1`
-);
-  } catch (error) {
-    console.error("Update application status error:", error);
-    return res.status(500).send("Unable to update application status.");
-  }
 };
 
 
+// =====================================
+// RANK APPLICANT
+// =====================================
+
+
+exports.rank_all_applicants = async (req, res) => {
+    let jobId = req.params.jobId;
+
+    try {
+        const { rankApplication } = require(
+            "../services/resumeRankingService"
+        );
+
+        // Verify job ownership
+        const job = await Job.findOne({
+            _id: jobId,
+            recruiter: req.session.userId
+        });
+
+        if (!job) {
+            return res.status(404).send("Job not found.");
+        }
+
+        // Get all applications for this job that have resumes
+        const applications = await Application.find({
+            job: job._id,
+            recruiter: req.session.userId,
+            resume: { $exists: true, $ne: null }
+        }).select("_id");
+
+        if (applications.length === 0) {
+            return res.redirect(
+                `/recruiter_dashboard/view_applicants?jobId=${jobId}&error=1`
+            );
+        }
+
+        let rankedCount = 0;
+        let failedCount = 0;
+
+        // Rank applications one by one
+        for (const application of applications) {
+            try {
+                await rankApplication(application._id);
+                rankedCount++;
+            } catch (error) {
+                failedCount++;
+
+                console.error(
+                    `Ranking failed for application ${application._id}:`,
+                    error.message
+                );
+            }
+        }
+
+        return res.redirect(
+            `/recruiter_dashboard/view_applicants?jobId=${jobId}&rankedAll=1&rankedCount=${rankedCount}&failedCount=${failedCount}`
+        );
+
+    } catch (error) {
+        console.error("Rank all applicants error:", error);
+
+        return res.redirect(
+            `/recruiter_dashboard/view_applicants?jobId=${jobId}&error=1`
+        );
+    }
+};
+
+
+
+// =====================================
 // INTERVIEW SCHEDULE
+// =====================================
+
 exports.interview_schedule = (req, res) => {
     console.log("interview_schedule");
     console.log(req.url, req.body);
-    res.render("recruiter/interview_schedule", { active: "interviews" });
+
+    res.render("recruiter/interview_schedule", {
+        active: "interviews"
+    });
 };
 
+
+// =====================================
 // COMPANY PROFILE
+// =====================================
+
 exports.company_profile = async (req, res) => {
     try {
         const recruiterId = req.session.userId;
@@ -458,7 +645,6 @@ exports.company_profile = async (req, res) => {
             return res.redirect("/login");
         }
 
-        // Find the logged-in recruiter's company profile
         const companyProfile = await CompanyProfile.findOne({
             recruiterId
         }).lean();
@@ -485,21 +671,6 @@ exports.company_profile = async (req, res) => {
 // =====================================
 
 exports.updateCompanyProfile = async (req, res) => {
-    exports.updateCompanyProfile = async (req, res) => {
-    try {
-        console.log("Session:", req.session);
-        console.log("Request body:", req.body);
-        console.log("Uploaded file:", req.file);
-
-        // Keep your existing save/update logic here
-
-    } catch (error) {
-        console.error("Company profile save failed:", error);
-        return res.redirect(
-            "/recruiter_dashboard/company_profile?error=1"
-        );
-    }
-};
     try {
         const recruiterId = req.session.userId;
 
@@ -525,7 +696,9 @@ exports.updateCompanyProfile = async (req, res) => {
             companyName: companyName.trim(),
             industry: industry || "",
             companySize: companySize || undefined,
-            foundedYear: foundedYear ? Number(foundedYear) : undefined,
+            foundedYear: foundedYear
+                ? Number(foundedYear)
+                : undefined,
             companyLocation: companyLocation || "",
             contactEmail: contactEmail || "",
             website: website || "",
@@ -533,9 +706,10 @@ exports.updateCompanyProfile = async (req, res) => {
             about: about || ""
         };
 
-        // Update the logo only when a new file is uploaded.
+        // Update logo only when a new file is uploaded
         if (req.file) {
-            profileData.companyLogo = "/uploads/" + req.file.filename;
+            profileData.companyLogo =
+                "/uploads/" + req.file.filename;
         }
 
         await CompanyProfile.findOneAndUpdate(
@@ -545,7 +719,7 @@ exports.updateCompanyProfile = async (req, res) => {
                 $setOnInsert: { recruiterId }
             },
             {
-                returnDocument: "after",
+                new: true,
                 upsert: true,
                 runValidators: true,
                 setDefaultsOnInsert: true
