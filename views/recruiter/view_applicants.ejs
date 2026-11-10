@@ -1,14 +1,13 @@
-
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <title>Applicants - HireConnect Recruiter</title>
 
-  <link rel="stylesheet"
-        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
   <link rel="stylesheet" href="/user/userdashboard.css">
 </head>
@@ -17,67 +16,66 @@
 
   <%- include('../partials/recruiter_navbar', { active: 'applicants' }) %>
 
-  <main class="main-container">
+    <main class="main-container">
 
-    <div class="page-header">
-      <h1 class="page-title">Candidate Applicants</h1>
-      <p style="color: var(--text-muted); font-size: 14px;">
-        View candidates who have applied for your job postings.
-      </p>
-    </div>
-
-    <% if (updated) { %>
-      <div class="content-card" style="margin-bottom: 16px; color: green;">
-        Application status updated successfully.
+      <div class="page-header">
+        <h1 class="page-title">Candidate Applicants</h1>
+        <p style="color: var(--text-muted); font-size: 14px;">
+          View candidates who have applied for your job postings.
+        </p>
       </div>
-    <% } %>
 
-    <% if (error) { %>
-      <div class="content-card" style="margin-bottom: 16px; color: red;">
-        Unable to update the application status.
-      </div>
-    <% } %>
-
-    <div class="content-card">
-
-      <% if (applications.length === 0) { %>
-
-        <div style="text-align: center; padding: 45px 15px;">
-          <i class="fa-solid fa-users"
-             style="font-size: 42px; color: var(--text-muted);"></i>
-
-          <h3 style="margin-top: 15px;">No Applicants Yet</h3>
-
-          <p style="color: var(--text-muted);">
-            Applicants will appear here when job seekers apply for your jobs.
-          </p>
+      <% if (updated) { %>
+        <div class="content-card" style="margin-bottom: 16px; color: green;">
+          Application status updated successfully.
         </div>
+        <% } %>
 
-      <% } else { %>
+          <% if (error) { %>
+            <div class="content-card" style="margin-bottom: 16px; color: red;">
+              Unable to update the application status.
+            </div>
+            <% } %>
 
-        <div style="overflow-x: auto;">
-          <table class="data-table">
+              <div class="content-card">
 
-            <thead>
-              <tr>
-                <th>Candidate</th>
-                <th>Applied Role</th>
-                <th>Applied Date</th>
-                <th>Resume</th>
-                <th>Status</th>
-                <th>Update Status</th>
-              </tr>
-            </thead>
+                <% if (applications.length===0) { %>
 
-            <tbody>
+                  <div style="text-align: center; padding: 45px 15px;">
+                    <i class="fa-solid fa-users" style="font-size: 42px; color: var(--text-muted);"></i>
 
-              <% applications.forEach(application => { %>
+                    <h3 style="margin-top: 15px;">No Applicants Yet</h3>
 
-                <tr>
-                  <td>
-                    <div style="display: flex; align-items: center; gap: 10px;">
+                    <p style="color: var(--text-muted);">
+                      Applicants will appear here when job seekers apply for your jobs.
+                    </p>
+                  </div>
 
-                      <div style="
+                  <% } else { %>
+
+                    <div style="overflow-x: auto;">
+                      <table class="data-table">
+
+                        <thead>
+                          <tr>
+                            <th>Candidate</th>
+                            <th>Applied Role</th>
+                            <th>Applied Date</th>
+                            <th>Resume</th>
+                            <th>Status</th>
+                            <th>Update Status</th>
+                          </tr>
+                        </thead>
+
+                        <tbody>
+
+                          <% applications.forEach(application=> { %>
+
+                            <tr>
+                              <td>
+                                <div style="display: flex; align-items: center; gap: 10px;">
+
+                                  <div style="
                         width: 40px;
                         height: 40px;
                         border-radius: 50%;
@@ -87,141 +85,113 @@
                         justify-content: center;
                         flex-shrink: 0;
                       ">
-                        <i class="fa-solid fa-user"></i>
-                      </div>
+                                    <i class="fa-solid fa-user"></i>
+                                  </div>
 
-                      <div>
-                        <strong>
-                          <%= [application.applicant.firstName,
-                               application.applicant.lastName]
-                               .filter(Boolean).join(" ") || "Candidate" %>
-                        </strong>
+                                  <div>
+                                    <strong>
+                                      <%= [application.applicant.firstName, application.applicant.lastName]
+                                        .filter(Boolean).join(" ") || " Candidate" %>
+                                    </strong>
 
-                        <br>
+                                    <br>
 
-                        <span style="font-size: 12px; color: var(--text-muted);">
-                          <%= application.applicant.email %>
-                        </span>
-                      </div>
+                                    <span style="font-size: 12px; color: var(--text-muted);">
+                                      <%= application.applicant.email %>
+                                    </span>
+                                  </div>
 
+                                </div>
+                              </td>
+
+                              <td>
+                                <strong>
+                                  <%= application.job.title %>
+                                </strong>
+                                <br>
+                                <span style="font-size: 12px; color: var(--text-muted);">
+                                  <%= application.job.department || "" %>
+                                    <% if (application.job.location) { %>
+                                      · <%= application.job.location %>
+                                        <% } %>
+                                </span>
+                              </td>
+
+                              <td>
+                                <%= new Date(application.createdAt).toLocaleDateString("en-IN") %>
+                              </td>
+
+                              <td>
+                                <% if ( application.resume && application.resumeModel==="UploadedResume" ) { %>
+
+                                  <a href="/recruiter_dashboard/applications/<%= application._id %>/resume"
+                                    target="_blank" rel="noopener noreferrer" class="btn-resume-builder"
+                                    style="display: inline-block; padding: 8px 12px; text-decoration: none;">
+                                    <i class="fa-solid fa-file-pdf"></i> View PDF
+                                  </a>
+
+                                  <% } else if ( application.resume && application.resumeModel==="Resume" ) { %>
+
+                                    <a href="/recruiter_dashboard/applications/<%= application._id %>/resume"
+                                      target="_blank" rel="noopener noreferrer" class="btn-resume-builder"
+                                      style="display: inline-block; padding: 8px 12px; text-decoration: none;">
+                                      <i class="fa-solid fa-file-lines"></i> View Resume
+                                    </a>
+
+                                    <% } else { %>
+
+                                      <span style="color: var(--text-muted); font-size: 12px;">
+                                        Resume unavailable
+                                      </span>
+
+                                      <% } %>
+                              </td>
+
+                              <td>
+                                <span class="status-badge">
+                                  <%= application.status %>
+                                </span>
+                              </td>
+
+                              <td>
+                                <form action="/recruiter_dashboard/update_application_status/<%= application._id %>"
+                                  method="POST" style="display: flex; gap: 8px; align-items: center; min-width: 230px;">
+                                  <input type="hidden" name="jobId" value="<%= selectedJob._id %>">
+                                  <select name="status" required
+                                    style="padding: 8px; border: 1px solid #ddd; border-radius: 6px;">
+                                    <% const statuses=[ "Applied" , "Under Review" , "Shortlisted"
+                                      , "Interview Scheduled" , "Rejected" , "Selected" ]; %>
+
+                                      <% statuses.forEach(status=> { %>
+                                        <option value="<%= status %>" <%=application.status===status ? "selected" : ""
+                                          %>
+                                          >
+                                          <%= status %>
+                                        </option>
+                                        <% }); %>
+                                  </select>
+
+                                  <button type="submit" class="btn-resume-builder"
+                                    style="padding: 8px 12px; border: none; cursor: pointer;">
+                                    Save
+                                  </button>
+
+                                </form>
+                              </td>
+                            </tr>
+
+                            <% }); %>
+
+                        </tbody>
+                      </table>
                     </div>
-                  </td>
-
-                  <td>
-                    <strong><%= application.job.title %></strong>
-                    <br>
-                    <span style="font-size: 12px; color: var(--text-muted);">
-                      <%= application.job.department || "" %>
-                      <% if (application.job.location) { %>
-                        · <%= application.job.location %>
-                      <% } %>
-                    </span>
-                  </td>
-
-                  <td>
-                    <%= new Date(application.createdAt).toLocaleDateString("en-IN") %>
-                  </td>
-
-                  <td>
-                    <% if (
-                      application.resume &&
-                      application.resumeModel === "UploadedResume"
-                    ) { %>
-
-                      <a
-                        href="/recruiter_dashboard/applications/<%= application._id %>/resume"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="btn-resume-builder"
-                        style="display: inline-block; padding: 8px 12px; text-decoration: none;"
-                      >
-                        <i class="fa-solid fa-file-pdf"></i> View PDF
-                      </a>
-
-                    <% } else if (
-                      application.resume &&
-                      application.resumeModel === "Resume"
-                    ) { %>
-
-                      <a
-                        href="/recruiter_dashboard/applications/<%= application._id %>/resume"
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        class="btn-resume-builder"
-                        style="display: inline-block; padding: 8px 12px; text-decoration: none;"
-                      >
-                        <i class="fa-solid fa-file-lines"></i> View Resume
-                      </a>
-
-                    <% } else { %>
-
-                      <span style="color: var(--text-muted); font-size: 12px;">
-                        Resume unavailable
-                      </span>
 
                     <% } %>
-                  </td>
 
-                  <td>
-                    <span class="status-badge">
-                      <%= application.status %>
-                    </span>
-                  </td>
+              </div>
 
-                  <td>
-                    <form
-                      action="/recruiter_dashboard/update_application_status/<%= application._id %>"
-                      method="POST"
-                      style="display: flex; gap: 8px; align-items: center; min-width: 230px;"
-                    >
-
-                      <select
-                        name="status"
-                        required
-                        style="padding: 8px; border: 1px solid #ddd; border-radius: 6px;"
-                      >
-                        <% const statuses = [
-                          "Applied",
-                          "Under Review",
-                          "Shortlisted",
-                          "Interview Scheduled",
-                          "Rejected",
-                          "Selected"
-                        ]; %>
-
-                        <% statuses.forEach(status => { %>
-                          <option
-                            value="<%= status %>"
-                            <%= application.status === status ? "selected" : "" %>
-                          >
-                            <%= status %>
-                          </option>
-                        <% }); %>
-                      </select>
-
-                      <button
-                        type="submit"
-                        class="btn-resume-builder"
-                        style="padding: 8px 12px; border: none; cursor: pointer;"
-                      >
-                        Save
-                      </button>
-
-                    </form>
-                  </td>
-                </tr>
-
-              <% }); %>
-
-            </tbody>
-          </table>
-        </div>
-
-      <% } %>
-
-    </div>
-
-  </main>
+    </main>
 
 </body>
+
 </html>

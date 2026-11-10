@@ -282,9 +282,29 @@ exports.createJob = async (req, res) => {
 ===================================== */
 
  
+
 exports.view_applicants = async (req, res) => {
   try {
+    const { jobId } = req.query;
+
+    // Require a selected job
+    if (!jobId) {
+      return res.redirect("/recruiter_dashboard/manage_jobs");
+    }
+
+    // Verify that this job belongs to the logged-in recruiter
+    const selectedJob = await Job.findOne({
+      _id: jobId,
+      recruiter: req.session.userId
+    }).lean();
+
+    if (!selectedJob) {
+      return res.status(404).send("Job not found.");
+    }
+
+    // Fetch only applications for this particular job
     const applications = await Application.find({
+      job: selectedJob._id,
       recruiter: req.session.userId
     })
       .populate({
@@ -293,7 +313,7 @@ exports.view_applicants = async (req, res) => {
       })
       .populate({
         path: "job",
-        select: "title department location employmentType"
+        select: "title department location employmentType skills description requirements experienceLevel"
       })
       .populate({
         path: "resume"
@@ -308,14 +328,17 @@ exports.view_applicants = async (req, res) => {
     return res.render("recruiter/view_applicants", {
       active: "applicants",
       applications: validApplications,
+      selectedJob,
       error: req.query.error === "1",
       updated: req.query.updated === "1"
     });
+
   } catch (error) {
     console.error("View applicants error:", error);
     return res.status(500).send("Unable to load applicants.");
   }
 };
+
 
 
 //View Resume
@@ -410,8 +433,8 @@ exports.update_application_status = async (req, res) => {
     await application.save();
 
     return res.redirect(
-      "/recruiter_dashboard/view_applicants?updated=1"
-    );
+  `/recruiter_dashboard/view_applicants?jobId=${application.job}&updated=1`
+);
   } catch (error) {
     console.error("Update application status error:", error);
     return res.status(500).send("Unable to update application status.");
