@@ -7,21 +7,11 @@ const {
   calculateRankingScore
 } = require("./rankingScoreService");
 
-
-function toStringArray(items = []) {
-  return items.map(item =>
-    typeof item === "string"
-      ? item
-      : JSON.stringify(item)
-  );
-}
-
-
 async function rankApplication(applicationId) {
-  // Step 1: Analyse the resume using Gemini AI
+  // 1. Analyse the resume against the job
   const result = await analyzeResume(applicationId);
 
-  // Step 2: Select the scoring model using job experience level
+  // 2. Select the ranking algorithm based on job experience level
   const level = result.jobDetails.experienceLevel;
 
   const candidateType =
@@ -29,17 +19,29 @@ async function rankApplication(applicationId) {
       ? "Fresher"
       : "Experienced";
 
-  // Step 3: Calculate the final score using our fixed formulas
+  // 3. Calculate the final weighted score
   const ranking = calculateRankingScore(
     result.analysis,
     candidateType
   );
 
-  // Step 4: Get skill analysis from Gemini
-  const skillAnalysis =
-    result.analysis.skillAnalysis || {};
+  // 4. Get the AI analysis
+  const analysis = result.analysis;
+  const skillAnalysis = analysis.skillAnalysis || {};
 
-  // Step 5: Prepare ranking data for MongoDB
+  // 5. Store project evaluation evidence
+  const projectEvidence = (analysis.projects || []).map(project => ({
+    projectName: project.projectName || "Unnamed Project",
+    relevance: project.relevance ?? 0,
+    ownership: project.ownership ?? 0,
+    functionality: project.functionality ?? 0,
+    verification: project.verification ?? 0,
+    evidence: Array.isArray(project.evidence)
+      ? project.evidence
+      : []
+  }));
+
+  // 6. Prepare database document
   const rankingData = {
     application: result.applicationId,
     job: result.jobId,
@@ -47,20 +49,24 @@ async function rankApplication(applicationId) {
 
     candidateType: ranking.candidateType,
     algorithm: ranking.algorithm,
+
+    // Keep this field consistent with the schema
     finalScore: ranking.score,
 
     breakdown: ranking.breakdown,
 
+    // Preserve structured skill objects
     skillAnalysis: {
-      matched: toStringArray(skillAnalysis.matched),
-      equivalent: toStringArray(skillAnalysis.equivalent),
-      uncertain: toStringArray(skillAnalysis.uncertain),
-      missing: toStringArray(skillAnalysis.missing)
+      matched: skillAnalysis.matched || [],
+      equivalent: skillAnalysis.equivalent || [],
+      uncertain: skillAnalysis.uncertain || [],
+      missing: skillAnalysis.missing || []
     },
 
-    projectEvidence: [],
+    // Save actual project data
+    projectEvidence,
 
-    confidence: result.analysis.confidence,
+    confidence: analysis.confidence || 0,
 
     analysisStatus: "Completed",
 
@@ -69,20 +75,20 @@ async function rankApplication(applicationId) {
     analyzedAt: new Date()
   };
 
-  // Step 6: Save or update ranking in MongoDB
+  // 7. Save or update ranking
   const savedRanking = await ResumeRanking.findOneAndUpdate(
     { application: result.applicationId },
     { $set: rankingData },
     {
       new: true,
       upsert: true,
-      runValidators: true
+      runValidators: true,
+      setDefaultsOnInsert: true
     }
   );
 
   return savedRanking;
 }
-
 
 module.exports = {
   rankApplication

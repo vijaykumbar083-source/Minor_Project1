@@ -37,6 +37,13 @@ router.post(
     isRecruiter,
     Controller.rank_all_applicants
 );
+//breakdown
+
+router.get(
+    "/ranking_breakdown/:id",
+    isRecruiter,
+    Controller.view_ranking_breakdown
+);
 
 // UPDATE APPLICATION STATUS
 router.post(

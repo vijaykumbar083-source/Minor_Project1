@@ -738,3 +738,43 @@ exports.updateCompanyProfile = async (req, res) => {
         );
     }
 };
+//View_Aplicantant _BreakDown
+
+exports.view_ranking_breakdown = async (req, res) => {
+    try {
+        const application = await Application.findOne({
+            _id: req.params.id,
+            recruiter: req.session.userId
+        })
+            .populate("applicant", "firstName lastName email")
+            .populate("job", "title department location")
+            .lean();
+
+        if (!application) {
+            return res.status(404).send("Application not found.");
+        }
+
+        const ranking = await ResumeRanking.findOne({
+            application: application._id,
+            analysisStatus: "Completed"
+        }).lean();
+
+        if (!ranking) {
+            return res.status(404).send(
+                "Completed ranking not found for this applicant."
+            );
+        }
+
+        return res.render("recruiter/ranking_breakdown", {
+            application,
+            ranking
+        });
+
+    } catch (error) {
+        console.error("Ranking breakdown error:", error);
+
+        return res.status(500).send(
+            "Unable to load ranking breakdown."
+        );
+    }
+};

@@ -1,6 +1,49 @@
 
 const mongoose = require("mongoose");
 
+const projectEvidenceSchema = new mongoose.Schema(
+  {
+    projectName: {
+      type: String,
+      default: "Unnamed Project"
+    },
+
+    relevance: {
+      type: Number,
+      min: 0,
+      max: 100,
+      default: 0
+    },
+
+    ownership: {
+      type: Number,
+      min: 0,
+      max: 100,
+      default: 0
+    },
+
+    functionality: {
+      type: Number,
+      min: 0,
+      max: 100,
+      default: 0
+    },
+
+    verification: {
+      type: Number,
+      min: 0,
+      max: 100,
+      default: 0
+    },
+
+    evidence: {
+      type: [String],
+      default: []
+    }
+  },
+  { _id: false }
+);
+
 const resumeRankingSchema = new mongoose.Schema(
   {
     application: {
@@ -37,7 +80,6 @@ const resumeRankingSchema = new mongoose.Schema(
       required: true
     },
 
-    // Final calculated resume matching score
     finalScore: {
       type: Number,
       min: 0,
@@ -45,7 +87,6 @@ const resumeRankingSchema = new mongoose.Schema(
       required: true
     },
 
-    // Individual component scores
     breakdown: {
       skills: { type: Number, default: 0 },
       projects: { type: Number, default: 0 },
@@ -60,42 +101,34 @@ const resumeRankingSchema = new mongoose.Schema(
       recency: { type: Number, default: 0 }
     },
 
-    // AI-extracted skill comparison
+    // Mixed allows the skill categories to store structured objects.
     skillAnalysis: {
-      matched: [{ type: String }],
-      equivalent: [{ type: String }],
-      uncertain: [{ type: String }],
-      missing: [{ type: String }]
+      matched: {
+        type: [mongoose.Schema.Types.Mixed],
+        default: []
+      },
+
+      equivalent: {
+        type: [mongoose.Schema.Types.Mixed],
+        default: []
+      },
+
+      uncertain: {
+        type: [mongoose.Schema.Types.Mixed],
+        default: []
+      },
+
+      missing: {
+        type: [mongoose.Schema.Types.Mixed],
+        default: []
+      }
     },
 
-    // Project evaluation evidence
-    projectEvidence: [
-      {
-        relevance: {
-          type: Number,
-          min: 0,
-          max: 100
-        },
-        ownership: {
-          type: Number,
-          min: 0,
-          max: 100
-        },
-        functionality: {
-          type: Number,
-          min: 0,
-          max: 100
-        },
-        verification: {
-          type: Number,
-          min: 0,
-          max: 100
-        },
-        evidence: [{ type: String }]
-      }
-    ],
+    projectEvidence: {
+      type: [projectEvidenceSchema],
+      default: []
+    },
 
-    // AI analysis confidence
     confidence: {
       type: Number,
       min: 0,

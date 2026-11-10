@@ -20,6 +20,7 @@
 
     <div class="page-header">
       <h1 class="page-title">Candidate Applicants</h1>
+
       <p style="color: var(--text-muted); font-size: 14px;">
         View, rank and manage candidates who have applied for your job posting.
       </p>
@@ -37,15 +38,21 @@
       </div>
     <% } %>
 
-    <% if (rankedAll) { %>
+    <% if (typeof rankedAll !== "undefined" && rankedAll) { %>
       <div class="content-card" style="margin-bottom: 16px; color: green;">
+
         <strong>Applicant ranking process completed.</strong>
+
         <p style="margin: 8px 0 0;">
-          Successfully ranked: <strong><%= rankedCount %></strong>
+          Successfully ranked:
+          <strong><%= rankedCount || 0 %></strong>
+
           <% if (failedCount > 0) { %>
-            | Failed: <strong style="color: red;"><%= failedCount %></strong>
+            | Failed:
+            <strong style="color: red;"><%= failedCount %></strong>
           <% } %>
         </p>
+
       </div>
     <% } %>
 
@@ -57,21 +64,74 @@
 
     <div class="content-card">
 
-      <% if (applications.length === 0) { %>
+      <% if (!applications || applications.length === 0) { %>
 
         <div style="text-align: center; padding: 45px 15px;">
-          <i class="fa-solid fa-users" style="font-size: 42px; color: var(--text-muted);"></i>
+
+          <i class="fa-solid fa-users"
+             style="font-size: 42px; color: var(--text-muted);">
+          </i>
 
           <h3 style="margin-top: 15px;">No Applicants Yet</h3>
 
           <p style="color: var(--text-muted);">
             Applicants will appear here when job seekers apply for your jobs.
           </p>
+
         </div>
 
       <% } else { %>
 
-        <!-- Rank All Applicants Button -->
+        <%
+          const rankingMap = new Map();
+
+          (rankings || []).forEach(item => {
+            rankingMap.set(String(item.application), item);
+          });
+
+          const getScore = ranking => {
+            if (!ranking) return null;
+
+            const value = ranking.finalScore ?? ranking.score;
+            const number = Number(value);
+
+            return Number.isFinite(number) ? number : null;
+          };
+
+          const sortedApplications = applications.map(application => ({
+            application,
+            ranking: rankingMap.get(String(application._id)) || null
+          }));
+
+          sortedApplications.sort((a, b) => {
+
+            const aCompleted =
+              a.ranking &&
+              a.ranking.analysisStatus === "Completed" &&
+              getScore(a.ranking) !== null;
+
+            const bCompleted =
+              b.ranking &&
+              b.ranking.analysisStatus === "Completed" &&
+              getScore(b.ranking) !== null;
+
+            if (aCompleted && !bCompleted) return -1;
+            if (!aCompleted && bCompleted) return 1;
+
+            if (aCompleted && bCompleted) {
+              return getScore(b.ranking) - getScore(a.ranking);
+            }
+
+            return new Date(b.application.createdAt) -
+                   new Date(a.application.createdAt);
+          });
+
+          const hasResumes = applications.some(application => application.resume);
+
+          let rankPosition = 0;
+        %>
+
+        <!-- Ranking Header -->
         <div style="
           display: flex;
           justify-content: space-between;
@@ -82,15 +142,22 @@
         ">
 
           <div>
-            <h3 style="margin: 0;">Applicant Rankings</h3>
 
-            <p style="font-size: 13px; color: var(--text-muted); margin: 5px 0 0;">
+            <h3 style="margin: 0;">
+              Applicant Rankings
+            </h3>
+
+            <p style="
+              font-size: 13px;
+              color: var(--text-muted);
+              margin: 5px 0 0;
+            ">
               Rank all applicants and arrange them from highest to lowest score.
             </p>
+
           </div>
 
-          <% const hasResumes = applications.some(application => application.resume); %>
-
+          <!-- Single Rank All Button -->
           <form
             action="/recruiter_dashboard/rank_all_applicants/<%= selectedJob._id %>"
             method="POST"
@@ -108,19 +175,23 @@
               "
               <%= !hasResumes ? "disabled" : "" %>
             >
+
               <i class="fa-solid fa-ranking-star"></i>
               Rank All Applicants
+
             </button>
 
           </form>
 
         </div>
 
+        <!-- Applicants Table -->
         <div style="overflow-x: auto;">
 
           <table class="data-table">
 
             <thead>
+
               <tr>
                 <th>Rank</th>
                 <th>Candidate</th>
@@ -131,30 +202,54 @@
                 <th>Status</th>
                 <th>Update Status</th>
               </tr>
+
             </thead>
 
             <tbody>
 
-              <% applications.forEach((application, index) => { %>
+              <% sortedApplications.forEach(item => { %>
 
-                <% const ranking = (rankings || []).find(
-                  item => String(item.application) === String(application._id)
-                ); %>
+                <%
+                  const application = item.application;
+                  const ranking = item.ranking;
+
+                  const completed =
+                    ranking &&
+                    ranking.analysisStatus === "Completed" &&
+                    getScore(ranking) !== null;
+
+                  const score = completed ? getScore(ranking) : null;
+
+                  if (completed) {
+                    rankPosition++;
+                  }
+                %>
 
                 <tr>
 
                   <!-- Rank -->
                   <td>
-                    <% if (ranking && ranking.analysisStatus === "Completed") { %>
-                      <strong>#<%= index + 1 %></strong>
+
+                    <% if (completed) { %>
+
+                      <strong>#<%= rankPosition %></strong>
+
                     <% } else { %>
+
                       <span style="color: var(--text-muted);">-</span>
+
                     <% } %>
+
                   </td>
 
                   <!-- Candidate -->
                   <td>
-                    <div style="display: flex; align-items: center; gap: 10px;">
+
+                    <div style="
+                      display: flex;
+                      align-items: center;
+                      gap: 10px;
+                    ">
 
                       <div style="
                         width: 40px;
@@ -166,39 +261,65 @@
                         justify-content: center;
                         flex-shrink: 0;
                       ">
+
                         <i class="fa-solid fa-user"></i>
+
                       </div>
 
                       <div>
+
                         <strong>
-                          <%= [
-                            application.applicant.firstName,
-                            application.applicant.lastName
-                          ].filter(Boolean).join(" ") || "Candidate" %>
+                          <%= application.applicant
+                            ? [
+                                application.applicant.firstName,
+                                application.applicant.lastName
+                              ].filter(Boolean).join(" ") || "Candidate"
+                            : "Candidate" %>
                         </strong>
 
                         <br>
 
-                        <span style="font-size: 12px; color: var(--text-muted);">
-                          <%= application.applicant.email %>
+                        <span style="
+                          font-size: 12px;
+                          color: var(--text-muted);
+                        ">
+                          <%= application.applicant
+                            ? application.applicant.email || ""
+                            : "" %>
                         </span>
+
                       </div>
 
                     </div>
+
                   </td>
 
                   <!-- Applied Role -->
                   <td>
-                    <strong><%= application.job.title %></strong>
+
+                    <strong>
+                      <%= application.job
+                        ? application.job.title
+                        : "Job unavailable" %>
+                    </strong>
+
                     <br>
 
-                    <span style="font-size: 12px; color: var(--text-muted);">
-                      <%= application.job.department || "" %>
+                    <span style="
+                      font-size: 12px;
+                      color: var(--text-muted);
+                    ">
 
-                      <% if (application.job.location) { %>
+                      <%= application.job
+                        ? application.job.department || ""
+                        : "" %>
+
+                      <% if (application.job && application.job.location) { %>
                         · <%= application.job.location %>
                       <% } %>
+
                     </span>
+
                   </td>
 
                   <!-- Applied Date -->
@@ -222,8 +343,10 @@
                           text-decoration: none;
                         "
                       >
+
                         <i class="fa-solid fa-file-pdf"></i>
                         View PDF
+
                       </a>
 
                     <% } else if (application.resume && application.resumeModel === "Resume") { %>
@@ -239,13 +362,18 @@
                           text-decoration: none;
                         "
                       >
+
                         <i class="fa-solid fa-file-lines"></i>
                         View Resume
+
                       </a>
 
                     <% } else { %>
 
-                      <span style="color: var(--text-muted); font-size: 12px;">
+                      <span style="
+                        color: var(--text-muted);
+                        font-size: 12px;
+                      ">
                         Resume unavailable
                       </span>
 
@@ -256,28 +384,56 @@
                   <!-- Ranking Score -->
                   <td>
 
-                    <% if (ranking && ranking.analysisStatus === "Completed") { %>
+                    <% if (completed) { %>
 
                       <strong style="
                         font-size: 20px;
-                        color: <%= ranking.finalScore >= 75
+                        color: <%= score >= 75
                           ? '#16a34a'
-                          : ranking.finalScore >= 50
+                          : score >= 50
                             ? '#d97706'
                             : '#dc2626' %>;
                       ">
-                        <%= Number(ranking.finalScore).toFixed(2) %>%
+
+                        <%= score.toFixed(2) %>%
+
                       </strong>
 
                       <br>
 
-                      <span style="font-size: 11px; color: var(--text-muted);">
+                      <span style="
+                        font-size: 11px;
+                        color: var(--text-muted);
+                      ">
                         <%= ranking.algorithm %>
                       </span>
 
+                      <br>
+
+                      <!-- Individual Breakdown Link -->
+                      <a
+                        href="/recruiter_dashboard/ranking_breakdown/<%= application._id %>"
+                        class="btn-resume-builder"
+                        style="
+                          display: inline-block;
+                          margin-top: 8px;
+                          padding: 7px 10px;
+                          text-decoration: none;
+                          font-size: 12px;
+                        "
+                      >
+
+                        <i class="fa-solid fa-chart-pie"></i>
+                        View Full Breakdown
+
+                      </a>
+
                     <% } else { %>
 
-                      <span style="font-size: 13px; color: var(--text-muted);">
+                      <span style="
+                        font-size: 13px;
+                        color: var(--text-muted);
+                      ">
                         Not ranked
                       </span>
 
@@ -287,9 +443,11 @@
 
                   <!-- Application Status -->
                   <td>
+
                     <span class="status-badge">
                       <%= application.status %>
                     </span>
+
                   </td>
 
                   <!-- Update Status -->
@@ -347,7 +505,11 @@
                       <button
                         type="submit"
                         class="btn-resume-builder"
-                        style="padding: 8px 12px; border: none; cursor: pointer;"
+                        style="
+                          padding: 8px 12px;
+                          border: none;
+                          cursor: pointer;
+                        "
                       >
                         Save
                       </button>
