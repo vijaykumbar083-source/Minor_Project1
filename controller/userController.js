@@ -5,6 +5,7 @@
     const UserProfile = require("../models/userProfile");
     const ResumeRanking = require("../models/resumeRanking");
 const { rankApplication } = require("../services/resumeRankingService");
+const Interview = require("../models/interview");
     //HOME
 
     exports.home = (req, res) => {
@@ -472,8 +473,25 @@ exports.applyJob = async (req, res) => {
 
 
     //INTERVIEWS
-    exports.getInterviews = (req, res) => {
-        console.log("getInterviews");
-        console.log(req.url, req.body);
-        res.render("user/interviews", { active: "interviews" });
-    };
+
+exports.getInterviews = async (req, res) => {
+    try {
+        const interviews = await Interview.find({
+            applicant: req.session.userId,
+            status: "Scheduled"
+        })
+            .populate("job", "title department")
+            .populate("recruiter", "firstName lastName")
+            .sort({ scheduledAt: 1 })
+            .lean();
+
+        res.render("user/interviews", {
+            active: "interviews",
+            interviews
+        });
+
+    } catch (error) {
+        console.error("Load job seeker interviews error:", error);
+        res.status(500).send("Unable to load interviews.");
+    }
+};

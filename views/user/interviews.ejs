@@ -1,103 +1,341 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Interviews - HireConnect</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="user/userdashboard.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Interviews - HireConnect</title>
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="stylesheet" href="/user/userdashboard.css">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background: #F4F1EA;
+            color: #202124;
+        }
+
+        .interview-container {
+            max-width: 1150px;
+            margin: 35px auto;
+            padding: 0 25px;
+        }
+
+        .page-heading {
+            margin-bottom: 25px;
+        }
+
+        .page-heading h1 {
+            font-size: 27px;
+            font-weight: 800;
+            margin-bottom: 5px;
+        }
+
+        .page-heading p {
+            color: #777;
+            font-size: 14px;
+        }
+
+        .interview-card {
+            background: white;
+            border: 1px solid #e8e5df;
+            border-radius: 17px;
+            padding: 25px;
+            min-height: 340px;
+        }
+
+        .interview-card h2 {
+            font-size: 18px;
+            margin-bottom: 18px;
+        }
+
+        .interview-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            padding: 17px;
+            border: 1px solid #e8e5df;
+            border-radius: 12px;
+            margin-bottom: 12px;
+            background: #fafafa;
+        }
+
+        .interview-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            min-width: 0;
+        }
+
+        .interview-icon {
+            width: 44px;
+            height: 44px;
+            min-width: 44px;
+            border-radius: 10px;
+            background: #eeeeff;
+            color: #5946e8;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+        }
+
+        .interview-details h3 {
+            font-size: 15px;
+            font-weight: 700;
+            margin-bottom: 7px;
+        }
+
+        .interview-details p {
+            color: #777;
+            font-size: 12px;
+            margin-top: 5px;
+        }
+
+        .interview-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .status {
+            padding: 7px 11px;
+            border-radius: 7px;
+            font-size: 11px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .confirmed {
+            background: #e4f6eb;
+            color: #16834a;
+        }
+
+        .pending {
+            background: #fff3d9;
+            color: #b77900;
+        }
+
+        .join-btn {
+            background: #ff5a1f;
+            color: white;
+            text-decoration: none;
+            padding: 10px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            white-space: nowrap;
+        }
+
+        .join-btn:hover {
+            background: #e94b14;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 65px 15px;
+            color: #777;
+        }
+
+        .empty-state i {
+            font-size: 42px;
+            color: #bbb;
+            margin-bottom: 15px;
+        }
+
+        .empty-state h3 {
+            color: #333;
+            margin-bottom: 8px;
+        }
+
+        @media(max-width: 650px) {
+            .interview-item {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .interview-actions {
+                padding-left: 59px;
+            }
+
+            .interview-card {
+                padding: 17px;
+            }
+        }
+    </style>
 </head>
+
 <body>
- <%- include('../partials/navbar', { active: 'interviews' }) %>
 
-  <main class="main-container">
-    <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
-      <div>
-        <h1 class="page-title">Interview Hub</h1>
-        <p style="color: var(--text-muted); font-size: 14px;">Manage scheduled recruiter rounds and launch AI practice sessions.</p>
-      </div>
-      <a href="/user_dashboard/interviews/mock" class="btn-resume-builder">
-        <i class="fa-solid fa-robot"></i> Start AI Mock Interview
-      </a>
-    </div>
+ <%- include("../partials/navbar", { active: "interviews" }) %>
 
-    <div class="dashboard-grid">
-      <!-- Left Column: Scheduled Interviews -->
-      <div class="content-card">
-        <h2 class="card-title">Scheduled Rounds</h2>
-        <div class="app-list">
-          <div class="app-item" style="padding: 16px;">
-            <div style="display: flex; gap: 14px; align-items: center;">
-              <div class="brand-icon" style="background: #EEF2FF; color: #4F46E5; font-size: 18px;">
-                <i class="fa-solid fa-video"></i>
-              </div>
-              <div>
-                <strong style="font-size: 15px; display: block;">Technical Round - Meridian Labs</strong>
-                <span style="font-size: 12px; color: var(--text-muted);">
-                  <i class="fa-regular fa-calendar"></i> Sep 24, 2026 • <i class="fa-regular fa-clock"></i> 3:00 PM IST
-                </span>
-              </div>
-            </div>
-            <div style="display: flex; gap: 10px; align-items: center;">
-              <span class="stat-tag tag-green">Confirmed</span>
-              <a href="#" class="btn-resume-builder" style="padding: 6px 12px; font-size: 12px;">
-                <i class="fa-solid fa-arrow-right-to-bracket"></i> Join Room
-              </a>
-            </div>
-          </div>
+    <main class="interview-container">
 
-          <div class="app-item" style="padding: 16px;">
-            <div style="display: flex; gap: 14px; align-items: center;">
-              <div class="brand-icon" style="background: #FEF3C7; color: #D97706; font-size: 18px;">
-                <i class="fa-solid fa-user-check"></i>
-              </div>
-              <div>
-                <strong style="font-size: 15px; display: block;">HR Screening - Apex AI Labs</strong>
-                <span style="font-size: 12px; color: var(--text-muted);">
-                  <i class="fa-regular fa-calendar"></i> Sep 28, 2026 • <i class="fa-regular fa-clock"></i> 11:30 AM IST
-                </span>
-              </div>
-            </div>
-            <div style="display: flex; gap: 10px; align-items: center;">
-              <span class="stat-tag tag-orange">Pending Link</span>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Right Column: AI Prep Summary & Quick Practice -->
-      <div style="display: flex; flex-direction: column; gap: 20px;">
-        <div class="content-card">
-          <h2 class="card-title" style="font-size: 16px;">AI Practice Metrics</h2>
-          <div style="display: flex; flex-direction: column; gap: 12px;">
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 13px; color: var(--text-muted);">Completed Mocks</span>
-              <strong style="font-size: 14px;">12 Sessions</strong>
-            </div>
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 13px; color: var(--text-muted);">Avg. Answer Readiness</span>
-              <span class="stat-tag tag-green">88% Score</span>
-            </div>
-            <div style="display: flex; justify-content: space-between; align-items: center;">
-              <span style="font-size: 13px; color: var(--text-muted);">Primary Target Skill</span>
-              <strong style="font-size: 13px; color: var(--primary);">Node.js & System Design</strong>
-            </div>
-          </div>
+        <div class="page-heading">
+            <h1>Interview Hub</h1>
+            <p>View your scheduled interviews and join your interview sessions.</p>
         </div>
 
-        <div class="content-card" style="background: linear-gradient(135deg, #18181B 0%, #27272A 100%); color: white;">
-          <h3 style="font-size: 15px; font-weight: 700; margin-bottom: 8px; color: #00EA64;">
-            <i class="fa-solid fa-wand-magic-sparkles"></i> AI Dynamic Prep
-          </h3>
-          <p style="font-size: 12px; color: #A1A1AA; line-height: 1.5; margin-bottom: 14px;">
-            Practice real-time technical & behavioral questions based on your actual resume and selected job description.
-          </p>
-          <a href="/user_dashboard/interviews/mock" class="btn-resume-builder" style="background: #00EA64; color: #000; width: 100%; justify-content: center; font-weight: 800;">
-            Launch Practice Suite
-          </a>
-        </div>
-      </div>
-    </div>
-  </main>
+        <section class="interview-card">
+
+            <h2>Scheduled Rounds</h2>
+
+            <% if (interviews && interviews.length > 0) { %>
+
+                <% interviews.forEach(interview => { %>
+
+                    <%
+                        const applicantJobTitle = interview.job
+                            ? interview.job.title
+                            : "Job Interview";
+
+                        const recruiterName = interview.recruiter
+                            ? [
+                                interview.recruiter.firstName,
+                                interview.recruiter.lastName
+                              ].filter(Boolean).join(" ")
+                            : "Recruiter";
+
+                        const interviewDate = new Date(interview.scheduledAt);
+
+                        const dateText = interviewDate.toLocaleDateString(
+                            "en-IN",
+                            {
+                                day: "numeric",
+                                month: "short",
+                                year: "numeric",
+                                timeZone: "Asia/Kolkata"
+                            }
+                        );
+
+                        const timeText = interviewDate.toLocaleTimeString(
+                            "en-IN",
+                            {
+                                hour: "numeric",
+                                minute: "2-digit",
+                                hour12: true,
+                                timeZone: "Asia/Kolkata"
+                            }
+                        );
+
+                        const hasMeetingLink =
+                            interview.mode === "Online" &&
+                            interview.meetingLink;
+                    %>
+
+                    <div class="interview-item">
+
+                        <div class="interview-left">
+
+                            <div class="interview-icon">
+                                <i class="fa-solid fa-video"></i>
+                            </div>
+
+                            <div class="interview-details">
+
+                                <h3>
+                                    <%= interview.round %> - <%= applicantJobTitle %>
+                                </h3>
+
+                                <p>
+                                    <i class="fa-regular fa-calendar"></i>
+                                    <%= dateText %>
+
+                                    ·
+
+                                    <i class="fa-regular fa-clock"></i>
+                                    <%= timeText %> IST
+                                </p>
+
+                                <p>
+                                    <i class="fa-solid fa-user-tie"></i>
+                                    Recruiter: <%= recruiterName %>
+                                </p>
+
+                                <p>
+                                    <i class="fa-solid fa-location-dot"></i>
+                                    Mode: <%= interview.mode %>
+                                </p>
+
+                                <% if (interview.mode === "In-person" && interview.location) { %>
+                                    <p>
+                                        <i class="fa-solid fa-map-marker-alt"></i>
+                                        Location: <%= interview.location %>
+                                    </p>
+                                <% } %>
+
+                            </div>
+
+                        </div>
+
+                        <div class="interview-actions">
+
+                            <% if (hasMeetingLink) { %>
+
+                                <span class="status confirmed">
+                                    Confirmed
+                                </span>
+
+                                <a
+                                    href="<%= interview.meetingLink %>"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    class="join-btn">
+
+                                    <i class="fa-solid fa-right-to-bracket"></i>
+                                    Join Room
+
+                                </a>
+
+                            <% } else { %>
+
+                                <span class="status pending">
+                                    <%= interview.mode === "Online"
+                                        ? "Pending Link"
+                                        : "Scheduled" %>
+                                </span>
+
+                            <% } %>
+
+                        </div>
+
+                    </div>
+
+                <% }) %>
+
+            <% } else { %>
+
+                <div class="empty-state">
+
+                    <i class="fa-regular fa-calendar-xmark"></i>
+
+                    <h3>No Scheduled Interviews</h3>
+
+                    <p>
+                        When a recruiter schedules an interview for you,
+                        it will appear here.
+                    </p>
+
+                </div>
+
+            <% } %>
+
+        </section>
+
+    </main>
+
 </body>
 </html>
