@@ -61,7 +61,27 @@ router.get(
 );
 
 //INTERVIEW SCHEDULE
-router.get("/interview_schedule", isRecruiter, Controller.interview_schedule);
+
+// Display all scheduled interviews
+router.get(
+    "/interview_schedule",
+    isRecruiter,
+    Controller.interview_schedule
+);
+
+// Open interview scheduling form
+router.get(
+    "/schedule_interview/:applicationId",
+    isRecruiter,
+    Controller.schedule_interview_form
+);
+
+// Save a new interview
+router.post(
+    "/schedule_interview/:applicationId",
+    isRecruiter,
+    Controller.schedule_interview
+);
 
 // COMPANY PROFILE
 router.get("/company_profile", isRecruiter, Controller.company_profile);

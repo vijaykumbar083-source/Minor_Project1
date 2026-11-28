@@ -1,61 +1,383 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Interviews - HireConnect Recruiter</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="/user/userdashboard.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Interviews - HireConnect Recruiter</title>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="/user/userdashboard.css">
+
+    <style>
+        .interview-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .interview-list {
+            display: grid;
+            gap: 18px;
+        }
+
+        .interview-card {
+            background: white;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+
+        .candidate-info {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .candidate-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: #F4F1EA;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+
+        .interview-details {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 18px;
+            margin-top: 18px;
+        }
+
+        .detail-item {
+            font-size: 13px;
+            color: var(--text-muted);
+        }
+
+        .detail-item i {
+            margin-right: 6px;
+            color: #FF5A1F;
+        }
+
+        .interview-actions {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .interview-status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: #dcfce7;
+            color: #15803d;
+        }
+
+        .empty-interviews {
+            text-align: center;
+            padding: 55px 20px;
+        }
+
+        .empty-interviews i {
+            font-size: 48px;
+            color: var(--text-muted);
+            margin-bottom: 15px;
+        }
+
+        @media (max-width: 600px) {
+            .interview-card {
+                align-items: flex-start;
+            }
+
+            .interview-actions {
+                width: 100%;
+            }
+        }
+    </style>
 </head>
+
 <body>
-  <%- include('../partials/recruiter_navbar', { active: 'interviews' }) %>
 
-  <main class="main-container">
-    <div class="page-header" style="display: flex; justify-content: space-between; align-items: center;">
-      <div>
-        <h1 class="page-title">Interview Schedules</h1>
-        <p style="color: var(--text-muted); font-size: 14px;">Manage technical interviews, send invites, and view candidate evaluation notes.</p>
-      </div>
-      <button class="btn-resume-builder">
-        <i class="fa-solid fa-calendar-plus"></i> Schedule New Round
-      </button>
-    </div>
+    <%- include('../partials/recruiter_navbar', { active: 'interviews' }) %>
 
-    <div class="dashboard-grid">
-      <div class="content-card">
-        <h2 class="card-title">Upcoming Sessions</h2>
-        <div class="app-list">
-          
-          <div class="app-item" style="padding: 16px;">
-            <div style="display: flex; gap: 14px; align-items: center;">
-              <img src="https://i.pravatar.cc/100?img=33" style="width: 42px; height: 42px; border-radius: 50%;">
-              <div>
-                <strong style="font-size: 15px; display: block;">Vijay Kumbar</strong>
-                <span style="font-size: 12px; color: var(--text-muted);">Full Stack Developer • Technical Round 1</span>
-                <span style="display: block; font-size: 12px; color: var(--primary); font-weight: 600; margin-top: 2px;">
-                  <i class="fa-regular fa-clock"></i> Today at 3:00 PM IST
-                </span>
-              </div>
+    <main class="main-container">
+
+        <!-- Page Header -->
+        <div class="interview-header">
+
+            <div class="page-header">
+                <h1 class="page-title">Interview Schedules</h1>
+
+                <p style="color: var(--text-muted); font-size: 14px;">
+                    Manage and track your candidate interviews.
+                </p>
             </div>
-            <div style="display: flex; gap: 8px;">
-              <a href="#" class="btn-resume-builder" style="padding: 6px 12px; font-size: 12px; background: #2563EB;">
-                <i class="fa-solid fa-video"></i> Start Meeting
-              </a>
-              <button class="icon-btn" title="Reschedule"><i class="fa-solid fa-pen"></i></button>
-            </div>
-          </div>
+
+            <a href="/recruiter_dashboard/view_applicants"
+               class="btn-resume-builder"
+               style="display: inline-block; padding: 11px 18px; text-decoration: none;">
+
+                <i class="fa-solid fa-calendar-plus"></i>
+                Schedule New Interview
+
+            </a>
 
         </div>
-      </div>
 
-      <div class="content-card">
-        <h2 class="card-title" style="font-size: 16px;">Quick Calendar Sync</h2>
-        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">Sync HireConnect interviews directly to Google Calendar or Outlook.</p>
-        <button class="btn-secondary" style="width: 100%; justify-content: center; gap: 8px;">
-          <i class="fa-brands fa-google"></i> Connect Google Calendar
-        </button>
-      </div>
-    </div>
-  </main>
+        <!-- Success Message -->
+        <% if (typeof scheduled !== "undefined" && scheduled) { %>
+
+            <div class="content-card" style="margin-bottom: 18px; color: green;">
+
+                <i class="fa-solid fa-circle-check"></i>
+                Interview scheduled successfully.
+
+            </div>
+
+        <% } %>
+
+        <!-- Interview List -->
+        <div class="content-card">
+
+            <h3 style="margin-top: 0; margin-bottom: 20px;">
+                <i class="fa-solid fa-calendar-days"></i>
+                All Scheduled Interviews
+            </h3>
+
+            <% if (!interviews || interviews.length === 0) { %>
+
+                <!-- Empty State -->
+                <div class="empty-interviews">
+
+                    <i class="fa-regular fa-calendar-xmark"></i>
+
+                    <h3>No Interviews Scheduled</h3>
+
+                    <p style="color: var(--text-muted); margin-bottom: 20px;">
+                        Interviews will appear here after you schedule them
+                        from the applicants page.
+                    </p>
+
+                    <a href="/recruiter_dashboard/view_applicants"
+                       class="btn-resume-builder"
+                       style="display: inline-block; padding: 11px 18px; text-decoration: none;">
+
+                        <i class="fa-solid fa-users"></i>
+                        View Applicants
+
+                    </a>
+
+                </div>
+
+            <% } else { %>
+
+                <div class="interview-list">
+
+                    <% interviews.forEach(interview => { %>
+
+                        <%
+                            const interviewDate = new Date(interview.scheduledAt);
+
+                            const applicantName = interview.applicant
+                                ? [
+                                    interview.applicant.firstName,
+                                    interview.applicant.lastName
+                                  ].filter(Boolean).join(" ") || "Candidate"
+                                : "Candidate";
+
+                            const applicantEmail = interview.applicant
+                                ? interview.applicant.email || ""
+                                : "";
+
+                            const jobTitle = interview.job
+                                ? interview.job.title
+                                : "Job unavailable";
+                        %>
+
+                        <div class="interview-card">
+
+                            <div style="flex: 1; min-width: 250px;">
+
+                                <!-- Candidate Information -->
+                                <div class="candidate-info">
+
+                                    <div class="candidate-icon">
+                                        <i class="fa-solid fa-user"></i>
+                                    </div>
+
+                                    <div>
+
+                                        <h3 style="margin: 0 0 5px;">
+                                            <%= applicantName %>
+                                        </h3>
+
+                                        <p style="margin: 0; color: var(--text-muted); font-size: 13px;">
+                                            <%= applicantEmail %>
+                                        </p>
+
+                                    </div>
+
+                                </div>
+
+                                <!-- Job and Round -->
+                                <div style="margin-top: 18px;">
+
+                                    <h4 style="margin: 0 0 5px;">
+                                        <%= jobTitle %>
+                                    </h4>
+
+                                    <span style="color: var(--text-muted); font-size: 13px;">
+                                        <%= interview.round %>
+                                    </span>
+
+                                </div>
+
+                                <!-- Interview Details -->
+                                <div class="interview-details">
+
+                                    <div class="detail-item">
+
+                                        <i class="fa-solid fa-calendar"></i>
+
+                                        <%= interviewDate.toLocaleDateString("en-IN", {
+                                            day: "2-digit",
+                                            month: "short",
+                                            year: "numeric"
+                                        }) %>
+
+                                    </div>
+
+                                    <div class="detail-item">
+
+                                        <i class="fa-solid fa-clock"></i>
+
+                                        <%= interviewDate.toLocaleTimeString("en-IN", {
+                                            hour: "2-digit",
+                                            minute: "2-digit"
+                                        }) %>
+
+                                    </div>
+
+                                    <div class="detail-item">
+
+                                        <i class="fa-solid fa-hourglass-half"></i>
+
+                                        <%= interview.duration %> minutes
+
+                                    </div>
+
+                                    <div class="detail-item">
+
+                                        <i class="fa-solid fa-video"></i>
+
+                                        <%= interview.mode %>
+
+                                    </div>
+
+                                </div>
+
+                                <!-- Online Meeting Link -->
+                                <% if (interview.mode === "Online" && interview.meetingLink) { %>
+
+                                    <p style="margin-top: 15px; font-size: 13px;">
+
+                                        <i class="fa-solid fa-link"></i>
+                                        Meeting link:
+
+                                        <a href="<%= interview.meetingLink %>"
+                                           target="_blank"
+                                           rel="noopener noreferrer">
+
+                                            Join Meeting
+
+                                        </a>
+
+                                    </p>
+
+                                <% } %>
+
+                                <!-- In-person Location -->
+                                <% if (interview.mode === "In-person" && interview.location) { %>
+
+                                    <p style="margin-top: 15px; font-size: 13px;">
+
+                                        <i class="fa-solid fa-location-dot"></i>
+
+                                        <%= interview.location %>
+
+                                    </p>
+
+                                <% } %>
+
+                                <!-- Notes -->
+                                <% if (interview.notes) { %>
+
+                                    <p style="margin-top: 12px; font-size: 13px; color: var(--text-muted);">
+
+                                        <strong>Notes:</strong>
+                                        <%= interview.notes %>
+
+                                    </p>
+
+                                <% } %>
+
+                            </div>
+
+                            <!-- Interview Actions -->
+                            <div class="interview-actions">
+
+                                <span class="interview-status">
+                                    <%= interview.status %>
+                                </span>
+
+                                <% if (
+                                    interview.status === "Scheduled" &&
+                                    interview.mode === "Online" &&
+                                    interview.meetingLink
+                                ) { %>
+
+                                    <a href="<%= interview.meetingLink %>"
+                                       target="_blank"
+                                       rel="noopener noreferrer"
+                                       class="btn-resume-builder"
+                                       style="display: inline-block; padding: 9px 14px; text-decoration: none;">
+
+                                        <i class="fa-solid fa-video"></i>
+                                        Join Meeting
+
+                                    </a>
+
+                                <% } %>
+
+                            </div>
+
+                        </div>
+
+                    <% }); %>
+
+                </div>
+
+            <% } %>
+
+        </div>
+
+    </main>
+
 </body>
 </html>

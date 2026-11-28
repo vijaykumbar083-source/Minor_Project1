@@ -5,6 +5,7 @@ const Application = require("../models/application");
 const Resume = require("../models/resumeModel");
 const UploadedResume = require("../models/resume");
 const ResumeRanking = require("../models/resumeRanking");
+const Interview = require("../models/interview");
 
 
 // =====================================
@@ -623,14 +624,162 @@ exports.rank_all_applicants = async (req, res) => {
 // INTERVIEW SCHEDULE
 // =====================================
 
-exports.interview_schedule = (req, res) => {
-    console.log("interview_schedule");
-    console.log(req.url, req.body);
 
-    res.render("recruiter/interview_schedule", {
-        active: "interviews"
-    });
+// =====================================
+// INTERVIEW SCHEDULE - DISPLAY ALL
+// =====================================
+
+
+// =====================================
+// INTERVIEW SCHEDULE - DISPLAY ALL
+// =====================================
+
+exports.interview_schedule = async (req, res) => {
+    try {
+
+        const interviews = await Interview.find({
+            recruiter: req.session.userId
+        })
+            .populate("applicant", "firstName lastName email")
+            .populate("job", "title department")
+            .populate("application", "status")
+            .sort({ scheduledAt: 1 })
+            .lean();
+
+        return res.render("recruiter/interview_schedule", {
+            active: "interviews",
+            interviews,
+            scheduled: req.query.scheduled === "1"
+        });
+
+    } catch (error) {
+
+        console.error("Load interviews error:", error);
+
+        return res.status(500).send(
+            "Unable to load interviews."
+        );
+
+    }
 };
+
+
+
+// =====================================
+// OPEN INTERVIEW SCHEDULING FORM
+// =====================================
+
+exports.schedule_interview_form = async (req, res) => {
+    try {
+        const application = await Application.findOne({
+            _id: req.params.applicationId,
+            recruiter: req.session.userId
+        })
+            .populate("applicant", "firstName lastName email")
+            .populate("job", "title department")
+            .lean();
+
+        if (!application) {
+            return res.status(404).send("Application not found.");
+        }
+
+        return res.render("recruiter/schedule_interview", {
+            active: "applicants",
+            application,
+            error: null
+        });
+
+    } catch (error) {
+        console.error("Open interview form error:", error);
+        return res.status(500).send("Unable to open interview form.");
+    }
+};
+
+
+// =====================================
+// SAVE INTERVIEW
+// =====================================
+
+exports.schedule_interview = async (req, res) => {
+    try {
+        const application = await Application.findOne({
+            _id: req.params.applicationId,
+            recruiter: req.session.userId
+        });
+
+        if (!application) {
+            return res.status(404).send("Application not found.");
+        }
+
+        const {
+            round,
+            scheduledAt,
+            duration,
+            mode,
+            meetingLink,
+            location,
+            notes
+        } = req.body;
+
+        const interviewDate = new Date(scheduledAt);
+        const interviewDuration = Number(duration);
+
+        if (
+            !round?.trim() ||
+            !scheduledAt ||
+            Number.isNaN(interviewDate.getTime()) ||
+            interviewDate <= new Date() ||
+            !Number.isInteger(interviewDuration) ||
+            interviewDuration < 15 ||
+            !["Online", "In-person", "Phone"].includes(mode)
+        ) {
+            return res.status(400).send(
+                "Please provide valid interview details. The interview must be scheduled in the future."
+            );
+        }
+
+        if (mode === "Online" && !meetingLink?.trim()) {
+            return res.status(400).send(
+                "Please provide an online meeting link."
+            );
+        }
+
+        if (mode === "In-person" && !location?.trim()) {
+            return res.status(400).send(
+                "Please provide the interview location."
+            );
+        }
+
+        const interview = new Interview({
+            application: application._id,
+            job: application.job,
+            applicant: application.applicant,
+            recruiter: application.recruiter,
+            round: round.trim(),
+            scheduledAt: interviewDate,
+            duration: interviewDuration,
+            mode,
+            meetingLink: meetingLink?.trim() || "",
+            location: location?.trim() || "",
+            notes: notes?.trim() || ""
+        });
+
+        await interview.save();
+
+        // Automatically update application status
+        application.status = "Interview Scheduled";
+        await application.save();
+
+        return res.redirect(
+            "/recruiter_dashboard/interview_schedule?scheduled=1"
+        );
+
+    } catch (error) {
+        console.error("Save interview error:", error);
+        return res.status(500).send("Unable to schedule interview.");
+    }
+};
+
 
 
 // =====================================

@@ -1,0 +1,306 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Schedule Interview - HireConnect</title>
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="stylesheet" href="/user/userdashboard.css">
+</head>
+
+<body>
+
+    <%- include('../partials/recruiter_navbar', { active: 'applicants' }) %>
+
+    <main class="main-container">
+
+        <div class="page-header">
+            <h1 class="page-title">Schedule Interview</h1>
+
+            <p style="color: var(--text-muted);">
+                Schedule an interview with the selected candidate.
+            </p>
+        </div>
+
+        <div class="content-card" style="max-width: 750px; margin: auto;">
+
+            <!-- Candidate Details -->
+
+            <div style="
+                background: #F4F1EA;
+                padding: 18px;
+                border-radius: 10px;
+                margin-bottom: 25px;
+            ">
+
+                <h3 style="margin-top: 0;">
+                    <i class="fa-solid fa-user"></i>
+                    Candidate Details
+                </h3>
+
+                <p>
+                    <strong>Name:</strong>
+                    <%= application.applicant.firstName %>
+                    <%= application.applicant.lastName || "" %>
+                </p>
+
+                <p>
+                    <strong>Email:</strong>
+                    <%= application.applicant.email %>
+                </p>
+
+                <p>
+                    <strong>Applied Job:</strong>
+                    <%= application.job.title %>
+                </p>
+
+                <p>
+                    <strong>Department:</strong>
+                    <%= application.job.department || "Not specified" %>
+                </p>
+
+            </div>
+
+
+            <!-- Interview Form -->
+
+            <form
+                action="/recruiter_dashboard/schedule_interview/<%= application._id %>"
+                method="POST"
+            >
+
+                <h3>Interview Information</h3>
+
+                <!-- Interview Round -->
+
+                <div style="margin-bottom: 18px;">
+
+                    <label><strong>Interview Round *</strong></label>
+
+                    <select name="round" required
+                        style="width: 100%; padding: 12px; margin-top: 7px;">
+
+                        <option value="Technical Round 1">
+                            Technical Round 1
+                        </option>
+
+                        <option value="Technical Round 2">
+                            Technical Round 2
+                        </option>
+
+                        <option value="HR Round">
+                            HR Round
+                        </option>
+
+                        <option value="Managerial Round">
+                            Managerial Round
+                        </option>
+
+                        <option value="Final Round">
+                            Final Round
+                        </option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- Date and Time -->
+
+                <div style="margin-bottom: 18px;">
+
+                    <label><strong>Interview Date and Time *</strong></label>
+
+                    <input
+                        type="datetime-local"
+                        name="scheduledAt"
+                        id="scheduledAt"
+                        required
+                        style="width: 100%; padding: 12px; margin-top: 7px;"
+                    >
+
+                </div>
+
+
+                <!-- Duration -->
+
+                <div style="margin-bottom: 18px;">
+
+                    <label><strong>Duration (Minutes) *</strong></label>
+
+                    <select name="duration" required
+                        style="width: 100%; padding: 12px; margin-top: 7px;">
+
+                        <option value="15">15 Minutes</option>
+                        <option value="30" selected>30 Minutes</option>
+                        <option value="45">45 Minutes</option>
+                        <option value="60">1 Hour</option>
+                        <option value="90">1 Hour 30 Minutes</option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- Interview Mode -->
+
+                <div style="margin-bottom: 18px;">
+
+                    <label><strong>Interview Mode *</strong></label>
+
+                    <select
+                        name="mode"
+                        id="mode"
+                        required
+                        onchange="toggleInterviewFields()"
+                        style="width: 100%; padding: 12px; margin-top: 7px;"
+                    >
+
+                        <option value="">Select Interview Mode</option>
+                        <option value="Online">Online</option>
+                        <option value="In-person">In-person</option>
+                        <option value="Phone">Phone</option>
+
+                    </select>
+
+                </div>
+
+
+                <!-- Meeting Link -->
+
+                <div id="meetingField" style="display: none; margin-bottom: 18px;">
+
+                    <label><strong>Meeting Link *</strong></label>
+
+                    <input
+                        type="url"
+                        name="meetingLink"
+                        id="meetingLink"
+                        placeholder="https://meet.google.com/..."
+                        style="width: 100%; padding: 12px; margin-top: 7px;"
+                    >
+
+                </div>
+
+
+                <!-- Location -->
+
+                <div id="locationField" style="display: none; margin-bottom: 18px;">
+
+                    <label><strong>Interview Location *</strong></label>
+
+                    <input
+                        type="text"
+                        name="location"
+                        id="location"
+                        placeholder="Enter office address"
+                        style="width: 100%; padding: 12px; margin-top: 7px;"
+                    >
+
+                </div>
+
+
+                <!-- Notes -->
+
+                <div style="margin-bottom: 22px;">
+
+                    <label><strong>Interview Notes</strong></label>
+
+                    <textarea
+                        name="notes"
+                        rows="4"
+                        maxlength="2000"
+                        placeholder="Enter interview instructions or additional information..."
+                        style="width: 100%; padding: 12px; margin-top: 7px; resize: vertical;"
+                    ></textarea>
+
+                </div>
+
+
+                <!-- Buttons -->
+
+                <div style="display: flex; gap: 12px; flex-wrap: wrap;">
+
+                    <button
+                        type="submit"
+                        class="btn-resume-builder"
+                        style="border: none; cursor: pointer; padding: 12px 20px;"
+                    >
+                        <i class="fa-solid fa-calendar-check"></i>
+                        Schedule Interview
+                    </button>
+
+                    <a
+                        href="/recruiter_dashboard/view_applicants?jobId=<%= application.job._id %>"
+                        class="btn-secondary"
+                        style="padding: 12px 20px; text-decoration: none;"
+                    >
+                        Cancel
+                    </a>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+
+    <script>
+
+        // Set minimum interview date and time to current local time
+
+        const dateInput = document.getElementById("scheduledAt");
+
+        const now = new Date();
+
+        now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
+
+        dateInput.min = now.toISOString().slice(0, 16);
+
+
+        // Show fields according to interview mode
+
+        function toggleInterviewFields() {
+
+            const mode = document.getElementById("mode").value;
+
+            const meetingField = document.getElementById("meetingField");
+            const locationField = document.getElementById("locationField");
+
+            const meetingLink = document.getElementById("meetingLink");
+            const location = document.getElementById("location");
+
+            meetingField.style.display = "none";
+            locationField.style.display = "none";
+
+            meetingLink.required = false;
+            location.required = false;
+
+            if (mode === "Online") {
+
+                meetingField.style.display = "block";
+                meetingLink.required = true;
+
+            }
+
+            if (mode === "In-person") {
+
+                locationField.style.display = "block";
+                location.required = true;
+
+            }
+
+        }
+
+    </script>
+
+</body>
+</html>
