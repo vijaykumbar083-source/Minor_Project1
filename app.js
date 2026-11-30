@@ -27,7 +27,7 @@ const app = express();
 
 // MongoDB URL
 
-const DBURL ="mongodb+srv://vijaykumbar083_db_user:root@cluster0.ybjn2ch.mongodb.net/Hiring_Plat";
+const DBURL = process.env.MONGO_URI;
 
 // Middleware
 app.use(express.urlencoded({ extended: true }));
