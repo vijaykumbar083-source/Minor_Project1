@@ -1,0 +1,950 @@
+/* =========================================
+   HIRECONNECT - LANDING PAGE
+========================================= */
+
+:root {
+    --orange: #FF5A1F;
+    --orange-dark: #e94b14;
+    --dark: #191919;
+    --text: #555555;
+    --muted: #888888;
+    --background: #F4F1EA;
+    --white: #ffffff;
+    --border: #e9e5dd;
+    --light-orange: #fff0e9;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    font-family: 'Plus Jakarta Sans', sans-serif;
+    background: var(--background);
+    color: var(--dark);
+    line-height: 1.6;
+}
+
+a {
+    text-decoration: none;
+    color: inherit;
+}
+
+button,
+a {
+    -webkit-tap-highlight-color: transparent;
+}
+
+
+/* =========================================
+   NAVBAR
+========================================= */
+
+.main-header {
+    width: 100%;
+    background: var(--background);
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+
+.navbar {
+    max-width: 1240px;
+    min-height: 82px;
+    margin: auto;
+    padding: 0 35px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 25px;
+}
+
+.brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 21px;
+    font-weight: 800;
+    letter-spacing: -1px;
+}
+
+.brand-icon {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--orange);
+    color: white;
+    border-radius: 11px;
+    font-size: 23px;
+    font-weight: 800;
+}
+
+.nav-menu {
+    display: flex;
+    align-items: center;
+    gap: 32px;
+}
+
+.nav-menu a {
+    font-size: 13px;
+    font-weight: 600;
+    color: #555;
+    transition: 0.25s;
+}
+
+.nav-menu a:hover {
+    color: var(--orange);
+}
+
+.nav-buttons {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.nav-login {
+    padding: 10px 18px;
+    font-size: 13px;
+    font-weight: 700;
+}
+
+.nav-signup {
+    padding: 12px 21px;
+    background: var(--orange);
+    color: white;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: 0.25s;
+}
+
+.nav-signup:hover,
+.primary-btn:hover,
+.cta-button:hover {
+    background: var(--orange-dark);
+    transform: translateY(-2px);
+}
+
+
+/* =========================================
+   HERO SECTION
+========================================= */
+
+.hero-section {
+    max-width: 1240px;
+    min-height: 620px;
+    margin: auto;
+    padding: 85px 35px;
+    display: grid;
+    grid-template-columns: 1.05fr 0.95fr;
+    align-items: center;
+    gap: 75px;
+}
+
+.hero-tag {
+    display: inline-flex;
+    align-items: center;
+    gap: 9px;
+    padding: 9px 15px;
+    background: var(--light-orange);
+    color: var(--orange-dark);
+    border-radius: 30px;
+    font-size: 11px;
+    font-weight: 800;
+    letter-spacing: 0.4px;
+    margin-bottom: 25px;
+}
+
+.hero-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--orange);
+    border-radius: 50%;
+}
+
+.hero-left h1 {
+    font-size: clamp(40px, 5vw, 62px);
+    line-height: 1.14;
+    letter-spacing: -3px;
+    font-weight: 800;
+    max-width: 620px;
+}
+
+.hero-left h1 span {
+    color: var(--orange);
+}
+
+.hero-left>p {
+    max-width: 510px;
+    margin-top: 25px;
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.9;
+}
+
+.hero-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    margin-top: 32px;
+    flex-wrap: wrap;
+}
+
+.primary-btn,
+.secondary-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 23px;
+    border-radius: 7px;
+    font-size: 13px;
+    font-weight: 700;
+    transition: 0.25s;
+}
+
+.primary-btn {
+    background: var(--orange);
+    color: white;
+}
+
+.secondary-btn {
+    background: white;
+    border: 1px solid var(--border);
+}
+
+.secondary-btn:hover {
+    border-color: var(--orange);
+    color: var(--orange);
+}
+
+.hero-trust {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 17px;
+    margin-top: 38px;
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.hero-trust span:not(:last-child)::after {
+    content: "•";
+    margin-left: 17px;
+    color: var(--orange);
+}
+
+
+/* =========================================
+   HERO RIGHT CARD
+========================================= */
+
+.hero-right {
+    position: relative;
+    padding: 15px;
+}
+
+.hero-card {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 25px;
+    box-shadow: 0 25px 70px rgba(0, 0, 0, 0.07);
+}
+
+.hero-card-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 22px;
+}
+
+.small-label {
+    color: var(--orange);
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1.2px;
+}
+
+.hero-card-top h3 {
+    margin-top: 4px;
+    font-size: 19px;
+}
+
+.live-indicator {
+    color: #168b55;
+    background: #eaf8f0;
+    border-radius: 20px;
+    padding: 7px 11px;
+    font-size: 10px;
+    font-weight: 700;
+}
+
+.hero-card-banner {
+    background: var(--dark);
+    color: white;
+    border-radius: 13px;
+    padding: 29px 25px;
+}
+
+.hero-card-banner span {
+    color: #ff9b77;
+    font-size: 9px;
+    font-weight: 800;
+    letter-spacing: 1px;
+}
+
+.hero-card-banner h2 {
+    font-size: 27px;
+    margin-top: 10px;
+    letter-spacing: -1px;
+}
+
+.hero-card-banner p {
+    color: #c7c7c7;
+    font-size: 11px;
+    margin-top: 5px;
+}
+
+.hero-card-info {
+    padding-top: 20px;
+}
+
+.info-item {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    padding: 14px 0;
+    border-bottom: 1px solid #f0eee9;
+}
+
+.info-item:last-child {
+    border-bottom: none;
+}
+
+.info-icon {
+    min-width: 39px;
+    height: 39px;
+    display: grid;
+    place-items: center;
+    background: var(--light-orange);
+    color: var(--orange);
+    border-radius: 10px;
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.info-item strong,
+.info-item small {
+    display: block;
+}
+
+.info-item strong {
+    font-size: 12px;
+}
+
+.info-item small {
+    color: var(--muted);
+    font-size: 10px;
+    margin-top: 3px;
+}
+
+.floating-note {
+    position: absolute;
+    bottom: -12px;
+    left: -25px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 15px 20px;
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    box-shadow: 0 12px 35px rgba(0, 0, 0, 0.08);
+}
+
+.floating-check {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    background: #eaf8f0;
+    color: #168b55;
+    border-radius: 50%;
+    font-weight: 800;
+}
+
+.floating-note strong,
+.floating-note small {
+    display: block;
+}
+
+.floating-note strong {
+    font-size: 11px;
+}
+
+.floating-note small {
+    color: var(--muted);
+    font-size: 9px;
+}
+
+
+/* =========================================
+   SECTION COMMON STYLES
+========================================= */
+
+.platform-section,
+.workflow-section {
+    padding: 100px 35px;
+    background: white;
+}
+
+.section-top {
+    max-width: 680px;
+    margin: 0 auto 55px;
+    text-align: center;
+}
+
+.section-tag {
+    display: inline-block;
+    color: var(--orange);
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-bottom: 15px;
+}
+
+.section-top h2 {
+    font-size: 37px;
+    line-height: 1.3;
+    letter-spacing: -1.5px;
+}
+
+.section-top p {
+    max-width: 580px;
+    margin: 15px auto 0;
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.9;
+}
+
+
+/* =========================================
+   PLATFORM CARDS
+========================================= */
+
+.platform-grid {
+    max-width: 1170px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+}
+
+.platform-card {
+    position: relative;
+    min-height: 230px;
+    padding: 28px;
+    border: 1px solid var(--border);
+    border-radius: 13px;
+    background: #fff;
+    transition: 0.3s;
+}
+
+.platform-card:hover {
+    transform: translateY(-6px);
+    border-color: #ffb99f;
+    box-shadow: 0 15px 35px rgba(0, 0, 0, 0.05);
+}
+
+.platform-number {
+    position: absolute;
+    top: 22px;
+    right: 24px;
+    color: #c8c4bd;
+    font-size: 11px;
+    font-weight: 800;
+}
+
+.platform-symbol {
+    width: 45px;
+    height: 45px;
+    display: grid;
+    place-items: center;
+    background: var(--light-orange);
+    color: var(--orange);
+    border-radius: 11px;
+    font-size: 12px;
+    font-weight: 800;
+    margin-bottom: 22px;
+}
+
+.platform-card h3 {
+    font-size: 16px;
+    margin-bottom: 10px;
+}
+
+.platform-card p {
+    color: var(--text);
+    font-size: 12px;
+    line-height: 1.9;
+}
+
+
+/* =========================================
+   JOB SEEKER AND RECRUITER SECTIONS
+========================================= */
+
+.audience-section {
+    max-width: 1240px;
+    margin: auto;
+    padding: 105px 35px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 90px;
+}
+
+.audience-content h2 {
+    max-width: 520px;
+    font-size: 39px;
+    line-height: 1.3;
+    letter-spacing: -1.5px;
+    margin-bottom: 18px;
+}
+
+.audience-content>p {
+    color: var(--text);
+    font-size: 13px;
+    line-height: 1.9;
+    max-width: 490px;
+}
+
+.audience-content ul {
+    list-style: none;
+    margin: 24px 0 28px;
+}
+
+.audience-content li {
+    margin: 12px 0;
+    font-size: 12px;
+    font-weight: 600;
+    color: #444;
+}
+
+.audience-content li::first-letter {
+    color: var(--orange);
+}
+
+.audience-visual {
+    padding: 38px;
+    border-radius: 18px;
+    min-height: 330px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+}
+
+.seeker-visual {
+    background: #fff0e9;
+}
+
+.recruiter-visual {
+    background: #202020;
+    color: white;
+}
+
+.visual-caption {
+    font-size: 10px;
+    font-weight: 800;
+    letter-spacing: 1.5px;
+    margin-bottom: 24px;
+    color: var(--orange);
+}
+
+.journey-step,
+.recruiter-workflow {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 19px;
+    margin-bottom: 12px;
+    border-radius: 11px;
+}
+
+.journey-step {
+    background: white;
+}
+
+.recruiter-workflow {
+    background: #303030;
+    border: 1px solid #444;
+}
+
+.journey-step>span,
+.workflow-count {
+    min-width: 38px;
+    height: 38px;
+    display: grid;
+    place-items: center;
+    border-radius: 9px;
+    background: var(--light-orange);
+    color: var(--orange);
+    font-size: 12px;
+    font-weight: 800;
+}
+
+.journey-step strong,
+.journey-step small,
+.recruiter-workflow strong,
+.recruiter-workflow small {
+    display: block;
+}
+
+.journey-step strong,
+.recruiter-workflow strong {
+    font-size: 12px;
+}
+
+.journey-step small,
+.recruiter-workflow small {
+    font-size: 10px;
+    margin-top: 4px;
+    color: var(--muted);
+}
+
+
+/* =========================================
+   WORKFLOW SECTION
+========================================= */
+
+.workflow-section {
+    background: var(--background);
+}
+
+.workflow-grid {
+    max-width: 1170px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 17px;
+}
+
+.workflow-card {
+    padding: 27px 23px;
+    background: white;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    transition: 0.3s;
+}
+
+.workflow-card:hover {
+    transform: translateY(-5px);
+    border-color: var(--orange);
+}
+
+.workflow-card>span {
+    display: block;
+    color: var(--orange);
+    font-size: 25px;
+    font-weight: 800;
+    margin-bottom: 25px;
+}
+
+.workflow-card h3 {
+    font-size: 14px;
+    margin-bottom: 10px;
+}
+
+.workflow-card p {
+    font-size: 11px;
+    color: var(--text);
+    line-height: 1.9;
+}
+
+
+/* =========================================
+   FINAL CTA
+========================================= */
+
+.final-cta {
+    margin: 85px auto;
+    max-width: 1170px;
+    padding: 75px 30px;
+    background: var(--dark);
+    color: white;
+    border-radius: 18px;
+    text-align: center;
+}
+
+.final-cta h2 {
+    max-width: 700px;
+    margin: 0 auto;
+    font-size: 38px;
+    line-height: 1.3;
+    letter-spacing: -1.5px;
+}
+
+.final-cta p {
+    max-width: 550px;
+    margin: 17px auto 28px;
+    color: #bdbdbd;
+    font-size: 13px;
+    line-height: 1.8;
+}
+
+.cta-button {
+    display: inline-flex;
+    padding: 14px 25px;
+    background: var(--orange);
+    color: white;
+    border-radius: 7px;
+    font-size: 12px;
+    font-weight: 800;
+    transition: 0.25s;
+}
+
+
+/* =========================================
+   FOOTER
+========================================= */
+
+.main-footer {
+    background: white;
+    padding: 65px 35px 20px;
+    border-top: 1px solid var(--border);
+}
+
+.footer-content {
+    max-width: 1170px;
+    margin: auto;
+    display: grid;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 60px;
+    padding-bottom: 50px;
+}
+
+.footer-brand p {
+    max-width: 330px;
+    color: var(--text);
+    font-size: 12px;
+    line-height: 1.9;
+    margin-top: 17px;
+}
+
+.footer-links {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.footer-links strong {
+    font-size: 12px;
+    margin-bottom: 7px;
+}
+
+.footer-links a {
+    color: var(--text);
+    font-size: 11px;
+    transition: 0.2s;
+}
+
+.footer-links a:hover {
+    color: var(--orange);
+}
+
+.footer-bottom {
+    max-width: 1170px;
+    margin: auto;
+    padding-top: 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    gap: 15px;
+    color: var(--muted);
+    font-size: 10px;
+}
+
+
+/* =========================================
+   RESPONSIVE DESIGN
+========================================= */
+
+@media (max-width: 950px) {
+
+    .nav-menu {
+        gap: 15px;
+    }
+
+    .hero-section {
+        gap: 35px;
+    }
+
+    .hero-left h1 {
+        font-size: 46px;
+    }
+
+    .audience-section {
+        gap: 40px;
+    }
+
+    .workflow-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+
+    .platform-grid {
+        grid-template-columns: repeat(2, 1fr);
+    }
+}
+
+@media (max-width: 700px) {
+
+    .navbar {
+        padding: 15px 20px;
+        flex-wrap: wrap;
+    }
+
+    .nav-menu {
+        order: 3;
+        width: 100%;
+        overflow-x: auto;
+        padding: 8px 0;
+    }
+
+    .nav-menu a {
+        white-space: nowrap;
+    }
+
+    .brand {
+        font-size: 18px;
+    }
+
+    .hero-section {
+        grid-template-columns: 1fr;
+        padding: 65px 22px;
+    }
+
+    .hero-left h1 {
+        font-size: 43px;
+        letter-spacing: -2px;
+    }
+
+    .hero-right {
+        margin-top: 25px;
+        padding: 10px;
+    }
+
+    .floating-note {
+        left: 0;
+    }
+
+    .platform-section,
+    .workflow-section {
+        padding: 75px 22px;
+    }
+
+    .section-top h2 {
+        font-size: 29px;
+    }
+
+    .platform-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .audience-section {
+        grid-template-columns: 1fr;
+        padding: 75px 22px;
+        gap: 35px;
+    }
+
+    .audience-content h2 {
+        font-size: 31px;
+    }
+
+    .recruiter-section .recruiter-visual {
+        order: 2;
+    }
+
+    .workflow-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .final-cta {
+        margin: 55px 18px;
+        padding: 55px 22px;
+    }
+
+    .final-cta h2 {
+        font-size: 29px;
+    }
+
+    .footer-content {
+        grid-template-columns: 1fr 1fr;
+        gap: 35px;
+    }
+
+    .footer-brand {
+        grid-column: 1 / -1;
+    }
+
+    .footer-bottom {
+        flex-direction: column;
+    }
+}
+
+@media (max-width: 420px) {
+
+    .nav-buttons {
+        gap: 5px;
+    }
+
+    .nav-login {
+        padding: 9px;
+    }
+
+    .nav-signup {
+        padding: 10px 12px;
+    }
+
+    .hero-left h1 {
+        font-size: 36px;
+    }
+
+    .hero-card {
+        padding: 17px;
+    }
+
+    .hero-card-banner h2 {
+        font-size: 23px;
+    }
+
+    .hero-actions {
+        align-items: stretch;
+        flex-direction: column;
+    }
+
+    .primary-btn,
+    .secondary-btn {
+        width: 100%;
+    }
+
+    .audience-visual {
+        padding: 22px;
+    }
+
+    .footer-content {
+        grid-template-columns: 1fr;
+    }
+
+    .footer-brand {
+        grid-column: auto;
+    }
+}
