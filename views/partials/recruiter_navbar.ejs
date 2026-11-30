@@ -60,16 +60,17 @@
       Post Job
     </a>
 
-    <button class="icon-btn" aria-label="Notifications">
-      <i class="fa-regular fa-bell"></i>
-      <span class="badge">2</span>
-    </button>
+   
 
     <a href="/logout" class="logout-icon" title="Logout">
       <i class="fa-solid fa-right-from-bracket"></i>
     </a>
 
-    <img src="https://i.pravatar.cc/100?img=12" alt="Recruiter Avatar" class="user-avatar">
+   <div class="user-avatar">
+  <% if (typeof companyLogo !== 'undefined' && companyLogo) { %>
+    <img src="<%= companyLogo %>" alt="Company Logo">
+  <% } %>
+</div>
   </div>
 
 </header>

@@ -12,7 +12,8 @@ require("dotenv").config();
 const express = require("express");
 const mongoose = require("mongoose");
 const session = require("express-session");
-
+const UserProfile = require("./models/userProfile");
+const CompanyProfile = require("./models/companyProfile");
 // MongoDB session store
 const MongoStore = require("connect-mongo").default;
 
@@ -55,18 +56,42 @@ app.use(
     })
 );
 
-app.use((req, res, next) => {
+app.use(async (req, res, next) => {
+    res.locals.isLoggedIn = req.session.isLoggedIn || false;
+    res.locals.userName = req.session.userName || "";
+    res.locals.userType = req.session.userType || "";
 
-    res.locals.isLoggedIn =
-        req.session.isLoggedIn || false;
+    res.locals.profileAvatar = "";
+    res.locals.companyLogo = "";
 
-    res.locals.userName =
-        req.session.userName || "";
+    try {
+        if (req.session.userId) {
 
-    res.locals.userType =
-        req.session.userType || "";
+            // Job seeker profile photo
+            if (req.session.userType === "user") {
+                const profile = await UserProfile.findOne({
+                    userId: req.session.userId
+                }).select("avatar").lean();
 
-    next();
+                res.locals.profileAvatar = profile?.avatar || "";
+            }
+
+            // Recruiter company logo
+            if (req.session.userType === "recruiter") {
+                const company = await CompanyProfile.findOne({
+                    recruiterId: req.session.userId
+                }).select("companyLogo").lean();
+
+                res.locals.companyLogo = company?.companyLogo || "";
+            }
+        }
+
+        next();
+
+    } catch (error) {
+        console.error("Profile loading error:", error);
+        next(error);
+    }
 });
 
 

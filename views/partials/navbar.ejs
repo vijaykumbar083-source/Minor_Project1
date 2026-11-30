@@ -51,12 +51,7 @@
           </a>
         </li>
 
-        <li class="<%= typeof active !== 'undefined' && active === 'settings' ? 'active' : '' %>">
-          <a href="/settings">
-            <i class="fa-solid fa-gear"></i>
-            Settings
-          </a>
-        </li>
+       
       </ul>
     </nav>
   </div>
@@ -73,16 +68,17 @@
       Resume Builder
     </a>
 
-    <button class="icon-btn" aria-label="Notifications">
-      <i class="fa-regular fa-bell"></i>
-      <span class="badge">3</span>
-    </button>
+    
 
     <a href="/logout" class="logout-icon" title="Logout">
       <i class="fa-solid fa-right-from-bracket"></i>
     </a>
 
-    <img src="https://i.pravatar.cc/100?img=32" alt="User Profile" class="user-avatar">
-  </div>
+    <div class="user-avatar">
+    <% if (profileAvatar) { %>
+        <img src="<%= profileAvatar %>" alt="User Profile">
+    <% } %>
+    </div>
+</div>
 
 </header>

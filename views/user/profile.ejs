@@ -69,9 +69,8 @@
 
                 <!-- Profile Photo -->
                 <div class="profile-avatar-upload">
-                  <img id="profilePreview"
-                    src="<%= profile && profile.avatar ? profile.avatar : 'https://i.pravatar.cc/100?img=32' %>"
-                    alt="Profile Photo">
+                  <img id="profilePreview" src="<%= profile && profile.avatar ? profile.avatar : '' %>"
+                    alt="Profile Photo" style="<%= profile && profile.avatar ? '' : 'display: none;' %>">
 
                   <div>
                     <input type="file" id="avatarInput" name="avatar" accept="image/jpeg,image/png,image/webp" hidden>
