@@ -1,51 +1,42 @@
 
-const nodemailer = require("nodemailer");
-
-const transporter = nodemailer.createTransport({
-    service: "gmail",
-    auth: {
-        user: process.env.EMAIL_USER,
-        pass: process.env.EMAIL_PASS
-    }
-});
-
-// Verify Gmail SMTP connection
-transporter.verify((error, success) => {
-    if (error) {
-        console.error("Email Configuration Error:", error.message);
-    } else {
-        console.log("Gmail SMTP Server Ready");
-    }
-});
-
 async function sendEmail(to, subject, html) {
     try {
-        if (!process.env.EMAIL_USER || !process.env.EMAIL_PASS) {
-            throw new Error("EMAIL_USER or EMAIL_PASS is missing");
+        const scriptUrl = process.env.GOOGLE_SCRIPT_URL;
+        const secret = process.env.GOOGLE_SCRIPT_SECRET;
+
+        if (!scriptUrl || !secret) {
+            throw new Error("Google Script environment variables are missing");
         }
 
-        const mailOptions = {
-            from: `"HireConnect" <${process.env.EMAIL_USER}>`,
-            to,
-            subject,
-            text: html,
-            html: html
-        };
+        console.log("Sending email through Google Apps Script...");
 
-        // Diagnostic logs
-        console.log("OTP EMAIL DEBUG");
-        console.log("EMAIL_USER exists:", !!process.env.EMAIL_USER);
-        console.log("EMAIL_PASS exists:", !!process.env.EMAIL_PASS);
-        console.log("Sending OTP to:", to);
+        const response = await fetch(scriptUrl, {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+                token: secret,
+                email: to,
+                subject: subject,
+                html: html
+            }),
+            signal: AbortSignal.timeout(30000)
+        });
 
-        const info = await transporter.sendMail(mailOptions);
+        const resultText = await response.text();
+        const result = JSON.parse(resultText);
 
-        console.log("OTP EMAIL SUCCESS:", info.messageId);
+        if (!response.ok || !result.success) {
+            throw new Error(result.message || "Email sending failed");
+        }
 
-        return info;
+        console.log("OTP EMAIL SUCCESS:", to);
+
+        return result;
 
     } catch (error) {
-        console.error("OTP Email Sending Failed:", error.message);
+        console.error("OTP EMAIL FAILED:", error.message);
         throw error;
     }
 }
