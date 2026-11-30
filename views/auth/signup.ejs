@@ -1,14 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Create Account</title>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    
-     <link rel="stylesheet" href="/style.css">
+
+    <link rel="stylesheet" href="/style.css">
 </head>
+
 <body class="auth-body">
 
     <div class="auth-container">
@@ -30,7 +32,8 @@
                         <label for="firstName" class="form-label">First Name</label>
                         <div class="input-wrapper">
                             <i class="fa-solid fa-user input-icon"></i>
-                            <input type="text" id="firstName" name="firstName" class="form-input" placeholder="John" required>
+                            <input type="text" id="firstName" name="firstName" class="form-input" placeholder="John"
+                                required>
                         </div>
                     </div>
 
@@ -49,24 +52,87 @@
                     <label for="email" class="form-label">Email Address</label>
                     <div class="input-wrapper">
                         <i class="fa-solid fa-envelope input-icon"></i>
-                        <input type="email" id="email" name="email" class="form-input" placeholder="john@example.com" required>
+                        <input type="email" id="email" name="email" class="form-input" placeholder="john@example.com"
+                            required>
                     </div>
                 </div>
 
-                <!-- Password (Required) -->
+
+                <!-- Password -->
                 <div class="form-group">
                     <label for="password" class="form-label">Password</label>
+
                     <div class="input-wrapper">
                         <i class="fa-solid fa-lock input-icon"></i>
-                        <input type="password" id="password" name="password" class="form-input" placeholder="••••••••" required>
+                        <input type="password" id="password" name="password" class="form-input"
+                            placeholder="Create a strong password" minlength="8"
+                            pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[@$!%*?&#]).{8,}"
+                            title="Use at least 8 characters, including uppercase, lowercase, number and special character."
+                            autocomplete="new-password" required>
+                    </div>
+
+                    <div class="password-rules">
+                        <p id="length">✗ At least 8 characters</p>
+                        <p id="uppercase">✗ One uppercase letter (A-Z)</p>
+                        <p id="lowercase">✗ One lowercase letter (a-z)</p>
+                        <p id="number">✗ One number (0-9)</p>
+                        <p id="special">✗ One special character (@$!%*?&)</p>
                     </div>
                 </div>
+
+                <style>
+                    .password-rules {
+                        margin-top: 10px;
+                        padding-left: 4px;
+                    }
+
+                    .password-rules p {
+                        color: #DC2626;
+                        font-size: 11px;
+                        margin: 5px 0;
+                    }
+
+                    .password-rules p.valid {
+                        color: #137333;
+                    }
+                </style>
+
+                <script>
+                    const passwordInput = document.getElementById("password");
+
+                    passwordInput.addEventListener("input", function () {
+                        const password = this.value;
+
+                        const rules = {
+                            length: password.length >= 8,
+                            uppercase: /[A-Z]/.test(password),
+                            lowercase: /[a-z]/.test(password),
+                            number: /[0-9]/.test(password),
+                            special: /[@$!%*?&]/.test(password)
+                        };
+
+                        Object.keys(rules).forEach(rule => {
+                            const element = document.getElementById(rule);
+                            element.classList.toggle("valid", rules[rule]);
+                            element.textContent =
+                                (rules[rule] ? "✓ " : "✗ ") +
+                                {
+                                    length: "At least 8 characters",
+                                    uppercase: "One uppercase letter (A-Z)",
+                                    lowercase: "One lowercase letter (a-z)",
+                                    number: "One number (0-9)",
+                                    special: "One special character (@$!%*?&)"
+                                }[rule];
+                        });
+                    });
+                </script>
+
 
                 <!-- User Type Enum (Required: "user" | "recruiter") -->
                 <div class="form-group">
                     <label class="form-label">I am registering as a</label>
                     <div class="role-selector">
-                        
+
                         <label class="role-option">
                             <input type="radio" name="userType" value="user" checked required>
                             <div class="role-box">
@@ -93,7 +159,7 @@
 
             </form>
 
-            
+
             <div class="auth-footer">
                 <p>Already have an account? <a href="/login" class="register-link">Sign in</a></p>
             </div>
@@ -102,4 +168,5 @@
     </div>
 
 </body>
+
 </html>

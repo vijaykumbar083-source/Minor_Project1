@@ -1,83 +1,83 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Candidate Dashboard - HireConnect</title>
-  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-  <link rel="stylesheet" href="/user/userdashboard.css">
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - HireConnect</title>
+    <link rel="stylesheet" href="/user/userdashboard.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 </head>
 <body>
 
-  <!-- Include Top Navigation Partial -->
-<%- include('../partials/navbar', { active: 'dashboard' }) %>
+<%- include("../partials/navbar", { active: "dashboard" }) %>
 
-  <!-- Dashboard Workspace -->
-  <main class="main-container">
-    <div class="page-header">
-      <h1 class="page-title">Candidate Command Center</h1>
-      <p style="color: var(--text-muted); font-size: 14px; margin-top: 4px;">
-        Track active job applications, ATS resume score analytics, and interview schedules.
-      </p>
-    </div>
+<main class="dashboard">
 
-    <!-- Analytics Stats Cards -->
-    <div class="stats-grid">
-      <div class="stat-card">
-        <span class="stat-label">AI ATS Match Rating</span>
-        <span class="stat-value">88%</span>
-        <span class="stat-tag tag-green">Optimized via Gemini AI</span>
-      </div>
-
-      <div class="stat-card">
-        <span class="stat-label">Active Applications</span>
-        <span class="stat-value">4</span>
-        <span class="stat-tag tag-orange">2 Pending Assessment</span>
-      </div>
-
-      <div class="stat-card">
-        <span class="stat-label">Upcoming Interviews</span>
-        <span class="stat-value">1</span>
-        <span class="stat-tag tag-green">Technical Loop Mon</span>
-      </div>
-    </div>
-
-    <!-- Grid Content -->
-    <div class="dashboard-grid">
-      <!-- Left Column: Applications Tracker -->
-      <div class="content-card">
-        <h2 class="card-title">Recent Applications</h2>
-        <div class="app-list">
-          <div class="app-item">
-            <div>
-              <strong style="font-size: 14px; display: block;">Full Stack Developer</strong>
-              <span style="font-size: 12px; color: var(--text-muted);">Meridian Labs • Applied 2 days ago</span>
-            </div>
-            <span class="stat-tag tag-green">Interviewing</span>
-          </div>
-
-          <div class="app-item">
-            <div>
-              <strong style="font-size: 14px; display: block;">Node.js / AI Engineer</strong>
-              <span style="font-size: 12px; color: var(--text-muted);">TalentIQ Tech • Applied 1 week ago</span>
-            </div>
-            <span class="stat-tag tag-orange">Assessment Sent</span>
-          </div>
+    <section class="welcome-section">
+        <div>
+            <p class="eyebrow">JOB SEEKER DASHBOARD</p>
+            <h1>Welcome back, <%= userName || "Job Seeker" %> 👋</h1>
+            <p>Find opportunities and take the next step in your career.</p>
         </div>
-      </div>
-
-      <!-- Right Column: Quick Resume AI Panel -->
-      <div class="content-card">
-        <h2 class="card-title">Resume Optimization</h2>
-        <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">
-          Use our live editor to improve missing skills and project impact metrics.
-        </p>
-        <a href="/user_dashboard/resume/builder" class="btn-resume-builder" style="justify-content: center;">
-          <i class="fa-solid fa-pen-to-square"></i> Launch Builder
+        <a href="/jobs" class="primary-btn">
+            <i class="fa-solid fa-magnifying-glass"></i> Explore Jobs
         </a>
-      </div>
-    </div>
-  </main>
+    </section>
 
+    <section class="stats-grid">
+        <article class="stat-card">
+            <i class="fa-solid fa-file-lines"></i>
+            <h2><%= typeof applications !== "undefined" ? applications.length : 0 %></h2>
+            <p>Applications</p>
+        </article>
+
+        <article class="stat-card">
+            <i class="fa-solid fa-clock"></i>
+            <h2><%= typeof applications !== "undefined" ? applications.filter(a => a.status === "Under Review").length : 0 %></h2>
+            <p>Under Review</p>
+        </article>
+
+        <article class="stat-card">
+            <i class="fa-solid fa-calendar-check"></i>
+            <h2><%= typeof applications !== "undefined" ? applications.filter(a => a.status === "Interview Scheduled").length : 0 %></h2>
+            <p>Interviews</p>
+        </article>
+    </section>
+
+    <section class="content-section">
+        <div class="section-heading">
+            <div>
+                <h2>Recent Applications</h2>
+                <p>Keep track of your job applications.</p>
+            </div>
+            <a href="/applications">View All <i class="fa-solid fa-arrow-right"></i></a>
+        </div>
+
+        <% if (typeof applications !== "undefined" && applications.length > 0) { %>
+            <div class="application-list">
+                <% applications.slice(0, 5).forEach(application => { %>
+                    <article class="application-card">
+                        <div>
+                            <h3><%= application.job ? application.job.title : "Job Application" %></h3>
+                            <p><%= application.job ? application.job.location : "" %></p>
+                        </div>
+                        <span class="status"><%= application.status %></span>
+                    </article>
+                <% }) %>
+            </div>
+        <% } else { %>
+            <div class="empty-state">
+                <i class="fa-regular fa-folder-open"></i>
+                <h3>No applications yet</h3>
+                <p>Explore jobs and submit your first application.</p>
+                <a href="/jobs" class="primary-btn">Find Jobs</a>
+            </div>
+        <% } %>
+    </section>
+
+  
+
+</main>
 </body>
 </html>

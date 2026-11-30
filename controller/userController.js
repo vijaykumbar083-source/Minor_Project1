@@ -15,11 +15,27 @@ const Interview = require("../models/interview");
 
 
     //USER DASHBOARD
-    exports.user_dashboard=(req,res)=>{
-        console.log("user_dashboard");
-        console.log(req.url,req.body);
-        res.render("user/userDashboard", { active: "dashboard" });
+   
+exports.user_dashboard = async (req, res) => {
+    try {
+        const applications = await Application.find({
+            applicant: req.session.userId
+        })
+            .populate("job", "title location")
+            .sort({ createdAt: -1 })
+            .lean();
+
+        res.render("user/userDashboard", {
+            active: "dashboard",
+            applications
+        });
+
+    } catch (error) {
+        console.error("User dashboard error:", error);
+        res.status(500).send("Unable to load dashboard.");
     }
+};
+
 
     //MY PROFILE
     // Display user profile

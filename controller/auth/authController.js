@@ -1,5 +1,5 @@
 const User = require("../../models/usermodel");
-const bcrypt = require("bcrypt");   
+const bcrypt = require("bcrypt");
 const { randomInt } = require("crypto");
 const sendEmail = require("../../utils/sendEmail");
 //login
@@ -74,7 +74,7 @@ exports.loginPost = async (req, res) => {
 
 
 //signup
-exports.signup=(req,res)=>{
+exports.signup = (req, res) => {
     console.log("Signup");
     res.render("auth/signup");
 }
@@ -97,7 +97,7 @@ exports.signupPost = async (req, res) => {
         }
 
         // Generate 6 digit OTP
-       const otp = randomInt(100000, 1000000).toString();
+        const otp = randomInt(100000, 1000000).toString();
 
         const hashedPassword = await bcrypt.hash(password, 10);
 
@@ -110,6 +110,27 @@ exports.signupPost = async (req, res) => {
             emailVerificationOTP: otp,
             emailVerificationExpires: new Date(Date.now() + 10 * 60 * 1000)
         });
+        // Password strength validation
+        const hasMinLength = password && password.length >= 8;
+        const hasUppercase = /[A-Z]/.test(password);
+        const hasLowercase = /[a-z]/.test(password);
+        const hasNumber = /[0-9]/.test(password);
+        const hasSpecialChar = /[@$!%*?&]/.test(password);
+
+        if (
+            !hasMinLength ||
+            !hasUppercase ||
+            !hasLowercase ||
+            !hasNumber ||
+            !hasSpecialChar
+        ) {
+            return res.send(`
+        <script>
+            alert("Password must contain at least 8 characters, one uppercase letter, one lowercase letter, one number, and one special character (@$!%*?&).");
+            window.location.href = "/signup";
+        </script>
+    `);
+        }
 
         await newUser.save();
 
@@ -129,14 +150,14 @@ exports.signupPost = async (req, res) => {
 
     } catch (error) {
 
-    console.log("Signup Error:", error);
+        console.log("Signup Error:", error);
 
-    if (error.code === 11000) {
-        return res.status(400).send("User already exists");
+        if (error.code === 11000) {
+            return res.status(400).send("User already exists");
+        }
+
+        return res.status(500).send("Error creating user");
     }
-
-    return res.status(500).send("Error creating user");
-}
 };
 
 //logout

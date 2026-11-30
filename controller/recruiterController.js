@@ -12,11 +12,31 @@ const Interview = require("../models/interview");
 // RECRUITER DASHBOARD
 // =====================================
 
-exports.recruiter_dashboard = (req, res) => {
-    console.log("recruiter_dashboard");
-    console.log(req.url, req.body);
 
-    res.render("recruiter/recruiterDashboard");
+exports.recruiter_dashboard = async (req, res) => {
+    try {
+        const recruiterId = req.session.userId;
+
+        const jobs = await Job.find({
+            recruiter: recruiterId
+        })
+            .sort({ createdAt: -1 })
+            .lean();
+
+        const applications = await Application.find({
+            recruiter: recruiterId
+        }).select("status").lean();
+
+        res.render("recruiter/recruiterDashboard", {
+            active: "dashboard",
+            jobs,
+            applications
+        });
+
+    } catch (error) {
+        console.error("Recruiter dashboard error:", error);
+        res.status(500).send("Unable to load recruiter dashboard.");
+    }
 };
 
 
