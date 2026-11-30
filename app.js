@@ -27,7 +27,9 @@ const app = express();
 
 // MongoDB URL
 
-const DBURL = process.env.MONGO_URI;
+const DBURL = process.env.MONGO_URI?.trim();
+
+
 
 // Middleware
 app.use(express.urlencoded({ extended: true }));
