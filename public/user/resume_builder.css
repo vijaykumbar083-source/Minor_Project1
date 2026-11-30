@@ -504,3 +504,50 @@ button {
 .resume-section[hidden] {
     display: none !important;
 }
+
+/* Mobile responsive design */
+@media (max-width: 768px) {
+
+    body {
+        width: 100%;
+        overflow-x: hidden;
+    }
+
+    .container {
+        width: 100%;
+        padding: 15px;
+    }
+
+    h1 {
+        font-size: 24px;
+    }
+
+    h2 {
+        font-size: 20px;
+    }
+
+    button {
+        max-width: 100%;
+    }
+
+    img {
+        max-width: 100%;
+        height: auto;
+    }
+}
+
+/* Small mobile screens */
+@media (max-width: 480px) {
+
+    .container {
+        padding: 10px;
+    }
+
+    h1 {
+        font-size: 21px;
+    }
+
+    p {
+        font-size: 14px;
+    }
+}
