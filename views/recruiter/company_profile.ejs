@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 
@@ -11,44 +12,6 @@
   <link rel="stylesheet" href="/user/userdashboard.css">
 
   <style>
-    .company-logo-section {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      flex-wrap: wrap;
-      margin-bottom: 24px;
-    }
-
-    .company-logo-preview,
-    .company-logo-placeholder {
-      width: 76px;
-      height: 76px;
-      border-radius: 12px;
-      border: 1px solid #e5e7eb;
-      background: #f4f1ea;
-      box-sizing: border-box;
-    }
-
-    .company-logo-preview {
-      object-fit: contain;
-    }
-
-    .company-logo-placeholder {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      background: #18181b;
-      color: white;
-      font-size: 30px;
-      font-weight: 700;
-    }
-
-    .company-logo-actions {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
     .company-help-text {
       color: var(--text-muted);
       font-size: 12px;
@@ -87,267 +50,199 @@
 
   <%- include('../partials/recruiter_navbar', { active: 'company' }) %>
 
-    <main class="main-container">
+  <main class="main-container">
 
-      <div class="page-header">
-        <h1 class="page-title">Company Profile</h1>
-        <p style="color: var(--text-muted); font-size: 14px;">
-          Manage your company information and branding details visible to candidates.
-        </p>
+    <div class="page-header">
+      <h1 class="page-title">Company Profile</h1>
+      <p style="color: var(--text-muted); font-size: 14px;">
+        Manage your company information and details visible to candidates.
+      </p>
+    </div>
+
+    <% if (typeof saved !== 'undefined' && saved) { %>
+      <div class="company-message success" role="status">
+        <i class="fa-solid fa-circle-check"></i>
+        Company profile saved successfully!
       </div>
+    <% } %>
 
-      <% if (typeof saved !=='undefined' && saved) { %>
-        <div class="company-message success" role="status">
-          <i class="fa-solid fa-circle-check"></i>
-          Company profile saved successfully!
+    <% if (typeof errorMessage !== 'undefined' && errorMessage) { %>
+      <div class="company-message error" role="alert">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <%= errorMessage %>
+      </div>
+    <% } else if (typeof error !== 'undefined' && error) { %>
+      <div class="company-message error" role="alert">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        Unable to save the company profile. Please check your details and try again.
+      </div>
+    <% } %>
+
+    <div class="content-card" style="max-width: 800px;">
+
+      <form action="/recruiter_dashboard/company_profile/update"
+        method="POST"
+        class="form-grid">
+
+        <!-- Basic Information -->
+        <h2 class="card-title company-section-title">
+          <i class="fa-solid fa-building"></i>
+          Basic Information
+        </h2>
+
+        <div class="input-field">
+          <label for="companyName">Company Name *</label>
+          <input
+            type="text"
+            id="companyName"
+            name="companyName"
+            value="<%= companyProfile && companyProfile.companyName ? companyProfile.companyName : '' %>"
+            placeholder="Enter your company name"
+            maxlength="150"
+            required>
         </div>
-        <% } %>
 
-          <% if (typeof errorMessage !=='undefined' && errorMessage) { %>
-            <div class="company-message error" role="alert">
-              <i class="fa-solid fa-circle-exclamation"></i>
-              <%= errorMessage %>
-            </div>
-            <% } else if (typeof error !=='undefined' && error) { %>
-              <div class="company-message error" role="alert">
-                <i class="fa-solid fa-circle-exclamation"></i>
-                Unable to save the company profile. Please check your details and try again.
-              </div>
-              <% } %>
+        <div class="input-group-row">
 
-                <div class="content-card" style="max-width: 800px;">
+          <div class="input-field">
+            <label for="industry">Industry</label>
+            <input
+              type="text"
+              id="industry"
+              name="industry"
+              value="<%= companyProfile && companyProfile.industry ? companyProfile.industry : '' %>"
+              placeholder="e.g. Information Technology"
+              maxlength="100">
+          </div>
 
-                  <form action="/recruiter_dashboard/company_profile/update" method="POST" enctype="multipart/form-data"
-                    class="form-grid" id="companyProfileForm">
+          <div class="input-field">
+            <label for="companySize">Company Size</label>
+            <select id="companySize" name="companySize">
+              <option value="">Select company size</option>
 
-                    <!-- Company Branding -->
-                    <h2 class="card-title company-section-title">
-                      <i class="fa-solid fa-image"></i>
-                      Company Branding
-                    </h2>
+              <% const companySizes = [
+                '1-10 Employees',
+                '11-50 Employees',
+                '51-200 Employees',
+                '201-500 Employees',
+                '501-1000 Employees',
+                '1000+ Employees'
+              ]; %>
 
-                    <div class="company-logo-section">
+              <% companySizes.forEach(size => { %>
+                <option value="<%= size %>"
+                  <%= companyProfile && companyProfile.companySize === size ? 'selected' : '' %>>
+                  <%= size %>
+                </option>
+              <% }); %>
 
-                      <% if (companyProfile && companyProfile.companyLogo) { %>
-                        <img src="<%= companyProfile.companyLogo %>" alt="Company Logo" class="company-logo-preview"
-                          id="companyLogoPreview">
-                        <% } else { %>
-                          <div class="company-logo-placeholder" id="companyLogoPlaceholder">
-                            <%= companyProfile && companyProfile.companyName ?
-                              companyProfile.companyName.charAt(0).toUpperCase() : 'H' %>
-                          </div>
+            </select>
+          </div>
 
-                          <img src="" alt="Company Logo Preview" class="company-logo-preview" id="companyLogoPreview"
-                            hidden>
-                          <% } %>
+        </div>
 
-                            <div class="company-logo-actions">
+        <div class="input-group-row">
 
-                              <input type="file" id="companyLogo" name="companyLogo"
-                                accept="image/jpeg,image/png,image/webp" hidden>
+          <div class="input-field">
+            <label for="foundedYear">Founded Year</label>
+            <input
+              type="number"
+              id="foundedYear"
+              name="foundedYear"
+              min="1800"
+              max="2100"
+              value="<%= companyProfile && companyProfile.foundedYear ? companyProfile.foundedYear : '' %>"
+              placeholder="e.g. 2020">
+          </div>
 
-                              <button type="button" class="btn-secondary" id="changeCompanyLogoBtn">
-                                <i class="fa-solid fa-camera"></i>
-                                Change Company Logo
-                              </button>
+          <div class="input-field">
+            <label for="companyLocation">Company Location</label>
+            <input
+              type="text"
+              id="companyLocation"
+              name="companyLocation"
+              value="<%= companyProfile && companyProfile.companyLocation ? companyProfile.companyLocation : '' %>"
+              placeholder="e.g. Bengaluru, Karnataka"
+              maxlength="150">
+          </div>
 
-                              <span class="company-help-text">
-                                JPG, PNG or WEBP. Maximum 5 MB.
-                              </span>
+        </div>
 
-                              <span id="companyLogoMessage" class="company-help-text" role="status"></span>
+        <!-- Contact Information -->
+        <h2 class="card-title company-section-title">
+          <i class="fa-solid fa-address-card"></i>
+          Contact and Online Presence
+        </h2>
 
-                            </div>
-                    </div>
+        <div class="input-field">
+          <label for="contactEmail">Official Contact Email</label>
+          <input
+            type="email"
+            id="contactEmail"
+            name="contactEmail"
+            value="<%= companyProfile && companyProfile.contactEmail ? companyProfile.contactEmail : '' %>"
+            placeholder="hr@company.com"
+            maxlength="254">
+        </div>
 
-                    <!-- Basic Information -->
-                    <h2 class="card-title company-section-title">
-                      <i class="fa-solid fa-building"></i>
-                      Basic Information
-                    </h2>
+        <div class="input-field">
+          <label for="website">Official Website</label>
+          <input
+            type="url"
+            id="website"
+            name="website"
+            value="<%= companyProfile && companyProfile.website ? companyProfile.website : '' %>"
+            placeholder="https://www.example.com"
+            maxlength="300">
+        </div>
 
-                    <div class="input-field">
-                      <label for="companyName">Company Name *</label>
-                      <input type="text" id="companyName" name="companyName"
-                        value="<%= companyProfile && companyProfile.companyName ? companyProfile.companyName : '' %>"
-                        placeholder="Enter your company name" maxlength="150" required>
-                    </div>
+        <div class="input-field">
+          <label for="linkedin">LinkedIn Company Page</label>
+          <input
+            type="url"
+            id="linkedin"
+            name="linkedin"
+            value="<%= companyProfile && companyProfile.linkedin ? companyProfile.linkedin : '' %>"
+            placeholder="https://www.linkedin.com/company/example/"
+            maxlength="300">
+        </div>
 
-                    <div class="input-group-row">
+        <!-- About Company -->
+        <h2 class="card-title company-section-title">
+          <i class="fa-solid fa-circle-info"></i>
+          About Company
+        </h2>
 
-                      <div class="input-field">
-                        <label for="industry">Industry</label>
-                        <input type="text" id="industry" name="industry"
-                          value="<%= companyProfile && companyProfile.industry ? companyProfile.industry : '' %>"
-                          placeholder="e.g. Information Technology" maxlength="100">
-                      </div>
+        <div class="input-field">
+          <label for="about">Company Description</label>
+          <textarea
+            id="about"
+            name="about"
+            rows="5"
+            maxlength="2000"
+            placeholder="Describe your company, its mission, products, services, and work culture."><%= companyProfile && companyProfile.about ? companyProfile.about : '' %></textarea>
 
-                      <div class="input-field">
-                        <label for="companySize">Company Size</label>
-                        <select id="companySize" name="companySize">
-                          <option value="">Select company size</option>
+          <small class="company-help-text">
+            Describe your organization and what candidates can expect.
+          </small>
+        </div>
 
-                          <% const companySizes=[ '1-10 Employees' , '11-50 Employees' , '51-200 Employees'
-                            , '201-500 Employees' , '501-1000 Employees' , '1000+ Employees' ]; %>
+        <!-- Save -->
+        <button
+          type="submit"
+          class="btn-resume-builder"
+          style="width: max-content; margin-top: 10px;">
 
-                            <% companySizes.forEach(size=> { %>
-                              <option value="<%= size %>" <%=companyProfile && companyProfile.companySize===size
-                                ? 'selected' : '' %>>
-                                <%= size %>
-                              </option>
-                              <% }); %>
-                        </select>
-                      </div>
+          <i class="fa-solid fa-floppy-disk"></i>
+          Save Profile Details
 
-                    </div>
+        </button>
 
-                    <div class="input-group-row">
+      </form>
 
-                      <div class="input-field">
-                        <label for="foundedYear">Founded Year</label>
-                        <input type="number" id="foundedYear" name="foundedYear" min="1800" max="2100"
-                          value="<%= companyProfile && companyProfile.foundedYear ? companyProfile.foundedYear : '' %>"
-                          placeholder="e.g. 2020">
-                      </div>
+    </div>
 
-                      <div class="input-field">
-                        <label for="companyLocation">Company Location</label>
-                        <input type="text" id="companyLocation" name="companyLocation"
-                          value="<%= companyProfile && companyProfile.companyLocation ? companyProfile.companyLocation : '' %>"
-                          placeholder="e.g. Bengaluru, Karnataka" maxlength="150">
-                      </div>
-
-                    </div>
-
-                    <!-- Contact Information -->
-                    <h2 class="card-title company-section-title">
-                      <i class="fa-solid fa-address-card"></i>
-                      Contact and Online Presence
-                    </h2>
-
-                    <div class="input-field">
-                      <label for="contactEmail">Official Contact Email</label>
-                      <input type="email" id="contactEmail" name="contactEmail"
-                        value="<%= companyProfile && companyProfile.contactEmail ? companyProfile.contactEmail : '' %>"
-                        placeholder="hr@company.com" maxlength="254">
-                    </div>
-
-                    <div class="input-field">
-                      <label for="website">Official Website</label>
-                      <input type="url" id="website" name="website"
-                        value="<%= companyProfile && companyProfile.website ? companyProfile.website : '' %>"
-                        placeholder="https://www.example.com" maxlength="300">
-                    </div>
-
-                    <div class="input-field">
-                      <label for="linkedin">LinkedIn Company Page</label>
-                      <input type="url" id="linkedin" name="linkedin"
-                        value="<%= companyProfile && companyProfile.linkedin ? companyProfile.linkedin : '' %>"
-                        placeholder="https://www.linkedin.com/company/example/" maxlength="300">
-                    </div>
-
-                    <!-- About Company -->
-                    <h2 class="card-title company-section-title">
-                      <i class="fa-solid fa-circle-info"></i>
-                      About Company
-                    </h2>
-
-                    <div class="input-field">
-                      <label for="about">Company Description</label>
-                      <textarea id="about" name="about" rows="5" maxlength="2000"
-                        placeholder="Describe your company, its mission, products, services, and work culture."><%= companyProfile && companyProfile.about ? companyProfile.about : '' %></textarea>
-
-                      <small class="company-help-text">
-                        Describe your organization and what candidates can expect.
-                      </small>
-                    </div>
-
-                    <!-- Save -->
-                    <button type="submit" class="btn-resume-builder" style="width: max-content; margin-top: 10px;">
-                      <i class="fa-solid fa-floppy-disk"></i>
-                      Save Profile Details
-                    </button>
-
-                  </form>
-                </div>
-
-    </main>
-
-    <script>
-      document.addEventListener("DOMContentLoaded", function () {
-        const logoInput = document.getElementById("companyLogo");
-        const changeLogoBtn = document.getElementById("changeCompanyLogoBtn");
-        const logoPreview = document.getElementById("companyLogoPreview");
-        const logoPlaceholder = document.getElementById("companyLogoPlaceholder");
-        const logoMessage = document.getElementById("companyLogoMessage");
-        const profileForm = document.getElementById("companyProfileForm");
-
-        if (!logoInput || !changeLogoBtn || !logoPreview) return;
-
-        changeLogoBtn.addEventListener("click", function () {
-          logoInput.click();
-        });
-
-        logoInput.addEventListener("change", function () {
-          const file = logoInput.files[0];
-
-          if (!file) return;
-
-          const allowedTypes = [
-            "image/jpeg",
-            "image/png",
-            "image/webp"
-          ];
-
-          if (!allowedTypes.includes(file.type)) {
-            logoMessage.textContent =
-              "Please select a JPG, PNG, or WEBP image.";
-            logoInput.value = "";
-            return;
-          }
-
-          if (file.size > 5 * 1024 * 1024) {
-            logoMessage.textContent =
-              "The logo must be 5 MB or smaller.";
-            logoInput.value = "";
-            return;
-          }
-
-          logoMessage.textContent =
-            "Logo selected. Click Save Profile Details to upload it.";
-
-          const previewURL = URL.createObjectURL(file);
-
-          logoPreview.src = previewURL;
-          logoPreview.hidden = false;
-
-          if (logoPlaceholder) {
-            logoPlaceholder.hidden = true;
-          }
-
-          logoPreview.onload = function () {
-            URL.revokeObjectURL(previewURL);
-          };
-        });
-
-        if (profileForm) {
-          profileForm.addEventListener("submit", function (event) {
-            if (logoInput.files.length > 0) {
-              const file = logoInput.files[0];
-
-              if (file.size > 5 * 1024 * 1024) {
-                event.preventDefault();
-                logoMessage.textContent =
-                  "The logo must be 5 MB or smaller.";
-                return;
-              }
-
-              logoMessage.textContent = "Uploading company logo...";
-            }
-          });
-        }
-      });
-    </script>
+  </main>
 
 </body>
 

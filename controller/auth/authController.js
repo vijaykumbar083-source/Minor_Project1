@@ -79,38 +79,21 @@ exports.signup = (req, res) => {
     res.render("auth/signup");
 }
 
+
 exports.signupPost = async (req, res) => {
     try {
-
         const { firstName, lastName, email, password, userType } = req.body;
+
         const cleanEmail = email.trim().toLowerCase();
 
+        // Validate email
         const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
         if (!emailRegex.test(cleanEmail)) {
-            return res.send(`
-                <script>
-                    alert("Please enter a valid email address");
-                    window.location.href = "/signup";
-                </script>
-            `);
+            return res.status(400).send("Please enter a valid email address");
         }
 
-        // Generate 6 digit OTP
-        const otp = randomInt(100000, 1000000).toString();
-
-        const hashedPassword = await bcrypt.hash(password, 10);
-
-        const newUser = new User({
-            firstName: firstName,
-            lastName: lastName,
-            email: cleanEmail,
-            password: hashedPassword,
-            userType: userType,
-            emailVerificationOTP: otp,
-            emailVerificationExpires: new Date(Date.now() + 10 * 60 * 1000)
-        });
-        // Password strength validation
+        // Validate password
         const hasMinLength = password && password.length >= 8;
         const hasUppercase = /[A-Z]/.test(password);
         const hasLowercase = /[a-z]/.test(password);
@@ -124,25 +107,77 @@ exports.signupPost = async (req, res) => {
             !hasNumber ||
             !hasSpecialChar
         ) {
-            return res.send(`
-        <script>
-            alert("Password must contain at least 8 characters, one uppercase letter, one lowercase letter, one number, and one special character (@$!%*?&).");
-            window.location.href = "/signup";
-        </script>
-    `);
+            return res.status(400).send(`
+                <script>
+                    alert("Password must contain at least 8 characters, one uppercase letter, one lowercase letter, one number, and one special character (@$!%*?&).");
+                    window.location.href = "/signup";
+                </script>
+            `);
         }
 
-        await newUser.save();
+        // Check whether email already exists
+        let user = await User.findOne({ email: cleanEmail });
 
-        // Send OTP
+        // Verified account already exists
+        if (user && user.isEmailVerified) {
+            return res.status(400).send(`
+                <script>
+                    alert("User already exists. Please login.");
+                    window.location.href = "/login";
+                </script>
+            `);
+        }
+
+        // Generate a fresh OTP
+        const otp = randomInt(100000, 1000000).toString();
+
+        const expiry = new Date(Date.now() + 10 * 60 * 1000);
+
+        if (user && !user.isEmailVerified) {
+
+            // Existing unverified account: update OTP
+            user.emailVerificationOTP = otp;
+            user.emailVerificationExpires = expiry;
+
+            await user.save();
+
+            console.log("Existing unverified account found. OTP updated.");
+
+        } else {
+
+            // New account
+            const hashedPassword = await bcrypt.hash(password, 10);
+
+            user = new User({
+                firstName,
+                lastName,
+                email: cleanEmail,
+                password: hashedPassword,
+                userType,
+                emailVerificationOTP: otp,
+                emailVerificationExpires: expiry,
+                isEmailVerified: false
+            });
+
+            await user.save();
+
+            console.log("New user saved successfully.");
+        }
+
+        // Send OTP email
         await sendEmail(
             cleanEmail,
             "Verify your HireConnect email",
-            `Your HireConnect verification OTP is: ${otp}. This OTP is valid for 10 minutes.`
+            `Hello ${user.firstName},
+
+Your HireConnect verification OTP is: ${otp}
+
+This OTP is valid for 10 minutes.
+
+If you did not request this, please ignore this email.`
         );
 
-        console.log("User saved successfully");
-        console.log("Verification OTP sent");
+        console.log("OTP email sent successfully.");
 
         return res.redirect(
             `/verify_email?email=${encodeURIComponent(cleanEmail)}`
@@ -150,13 +185,15 @@ exports.signupPost = async (req, res) => {
 
     } catch (error) {
 
-        console.log("Signup Error:", error);
+        console.error("Signup Error:", error);
 
         if (error.code === 11000) {
-            return res.status(400).send("User already exists");
+            return res.status(400).send("User already exists. Please login.");
         }
 
-        return res.status(500).send("Error creating user");
+        return res.status(500).send(
+            "Unable to send verification OTP. Please try again."
+        );
     }
 };
 
