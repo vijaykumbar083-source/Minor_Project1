@@ -462,30 +462,152 @@ exports.applyJob = async (req, res) => {
     //APPLICATIONS
 
     /* MY APPLICATIONS */
-    exports.getApplications = async (req, res) => {
-        try {
-            const applications = await Application.find({
-                applicant: req.session.userId
-            })
-                .populate({
-                    path: "job",
-                    select: "title department location employmentType locationType salary status applicationDeadline"
-                })
-                .sort({ createdAt: -1 })
-                .lean();
 
-            res.render("user/applications", {
-                active: "applications",
-                applications,
-                success: req.query.success === "1",
-                alreadyApplied: req.query.alreadyApplied === "1"
+/* MY APPLICATIONS */
+exports.getApplications = async (req, res) => {
+    try {
+        const userId = req.session.userId;
+
+        // 1. Fetch applications belonging to the logged-in user
+        const applications = await Application.find({
+            applicant: userId
+        })
+            .populate({
+                path: "job",
+                select: "title department location employmentType locationType salary status applicationDeadline"
+            })
+            .sort({ createdAt: -1 })
+            .lean();
+
+        // 2. Get all job IDs from these applications
+        const jobIds = [
+            ...new Set(
+                applications
+                    .filter(app => app.job)
+                    .map(app => String(app.job._id))
+            )
+        ];
+
+        // 3. Get application IDs
+        const applicationIds = applications.map(app => app._id);
+
+        // 4. Fetch ranking records for this user's applications
+        // Your schema field is "application", NOT "applicationId"
+        const myRankings = await ResumeRanking.find({
+            application: { $in: applicationIds }
+        })
+            .select("application job finalScore algorithm analysisStatus")
+            .lean();
+
+        // 5. Fetch completed rankings for all applicants
+        // belonging to the same jobs
+        const allJobRankings = await ResumeRanking.find({
+            job: { $in: jobIds },
+            analysisStatus: "Completed",
+            finalScore: { $ne: null }
+        })
+            .select("application job finalScore algorithm analysisStatus")
+            .lean();
+
+        // 6. Group completed rankings by job
+        const rankingsByJob = new Map();
+
+        allJobRankings.forEach(ranking => {
+
+            const jobId = String(ranking.job);
+
+            if (!rankingsByJob.has(jobId)) {
+                rankingsByJob.set(jobId, []);
+            }
+
+            rankingsByJob.get(jobId).push(ranking);
+
+        });
+
+        // 7. Calculate position separately for each job
+        const rankingPositions = new Map();
+
+        rankingsByJob.forEach(jobRankings => {
+
+            jobRankings.sort(
+                (a, b) => b.finalScore - a.finalScore
+            );
+
+            jobRankings.forEach((ranking, index) => {
+
+                rankingPositions.set(
+                    String(ranking.application),
+                    {
+                        position: index + 1,
+                        totalApplicants: jobRankings.length
+                    }
+                );
+
             });
 
-        } catch (error) {
-            console.error("Get applications error:", error);
-            res.status(500).send("Unable to load applications.");
-        }
-    };
+        });
+
+        // 8. Create a map of the user's ranking records
+        const myRankingMap = new Map();
+
+        myRankings.forEach(ranking => {
+
+            myRankingMap.set(
+                String(ranking.application),
+                ranking
+            );
+
+        });
+
+        // 9. Attach ranking details to each application
+        applications.forEach(application => {
+
+            const ranking = myRankingMap.get(
+                String(application._id)
+            );
+
+            if (!ranking) {
+                application.ranking = null;
+                return;
+            }
+
+            const position = rankingPositions.get(
+                String(application._id)
+            );
+
+            application.ranking = {
+                finalScore: ranking.finalScore,
+                algorithm: ranking.algorithm,
+                analysisStatus: ranking.analysisStatus,
+
+                position: position
+                    ? position.position
+                    : null,
+
+                totalApplicants: position
+                    ? position.totalApplicants
+                    : null
+            };
+
+        });
+
+        // 10. Render applications page
+        return res.render("user/applications", {
+            active: "applications",
+            applications,
+            success: req.query.success === "1",
+            alreadyApplied: req.query.alreadyApplied === "1"
+        });
+
+    } catch (error) {
+
+        console.error("Get applications error:", error);
+
+        return res.status(500).send(
+            "Unable to load applications."
+        );
+    }
+};
 
 
     //INTERVIEWS

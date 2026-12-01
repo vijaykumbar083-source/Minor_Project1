@@ -714,3 +714,33 @@ body {
         flex-direction: column;
     }
 }
+.logout-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 8px 12px;
+    margin: 0 !important;
+    background: var(--primary);
+    color: white;
+    text-decoration: none;
+    border-radius: 8px;
+    font-size: 13px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.logout-icon:hover {
+    background: var(--primary-hover);
+    color: white;
+}
+
+.top-navbar .nav-section-right {
+    gap: 8px !important;
+}
+
+.top-navbar .nav-section-right .btn-resume-builder,
+.top-navbar .nav-section-right .logout-icon {
+    margin: 0 !important;
+    flex-shrink: 0;
+}

@@ -1,11 +1,58 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Login Page</title>
+
+  <title>Login Page - HireConnect</title>
 
   <link rel="stylesheet" href="/style.css">
+
+  <!-- Font Awesome -->
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+  <style>
+    /* Password wrapper */
+    .password-wrapper {
+      position: relative !important;
+      width: 100% !important;
+      display: block !important;
+    }
+
+    /* Password input */
+    .password-wrapper input {
+      width: 100% !important;
+      box-sizing: border-box !important;
+      padding-right: 45px !important;
+    }
+
+    /* Eye icon button */
+    .password-wrapper .toggle-password {
+      position: absolute !important;
+      right: 12px !important;
+      top: 50% !important;
+      transform: translateY(-50%) !important;
+      width: auto !important;
+      height: auto !important;
+      padding: 5px !important;
+      margin: 0 !important;
+      border: none !important;
+      background: transparent !important;
+      color: #777 !important;
+      cursor: pointer;
+      z-index: 10;
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .password-wrapper .toggle-password:hover {
+      color: #FF5A1F !important;
+    }
+  </style>
+
 </head>
 
 <body>
@@ -22,7 +69,9 @@
 
       <form class="login-form" action="/login" method="POST">
 
+        <!-- Email Address -->
         <div class="input-group">
+
           <label for="email">Email Address</label>
 
           <input
@@ -32,23 +81,39 @@
             placeholder="you@example.com"
             required
           >
+
         </div>
 
+        <!-- Password -->
         <div class="input-group">
+
           <label for="password">Password</label>
 
-          <input
-            type="password"
-            id="password"
-            name="password"
-            placeholder="••••••••"
-            required
-          >
+          <div class="password-wrapper">
+
+            <input
+              type="password"
+              id="password"
+              name="password"
+              placeholder="••••••••"
+              required
+            >
+
+            <button
+              type="button"
+              class="toggle-password"
+              onclick="togglePassword()"
+              aria-label="Show password"
+            >
+              <i class="fa-solid fa-eye" id="eyeIcon"></i>
+            </button>
+
+          </div>
+
         </div>
 
+        <!-- Forgot Password -->
         <div class="form-options">
-
-          
 
           <a href="/forgot_password" class="forgot-password">
             Forgot password?
@@ -56,12 +121,14 @@
 
         </div>
 
+        <!-- Sign In Button -->
         <button type="submit" class="btn-primary">
           Sign In
         </button>
 
       </form>
 
+      <!-- Signup -->
       <p class="signup-prompt">
         Don't have an account?
         <a href="/signup">Sign up</a>
@@ -70,6 +137,37 @@
     </div>
 
   </div>
+
+  <!-- Password Toggle Script -->
+  <script>
+
+    function togglePassword() {
+
+      const password = document.getElementById("password");
+      const eyeIcon = document.getElementById("eyeIcon");
+      const button = document.querySelector(".toggle-password");
+
+      if (password.type === "password") {
+
+        password.type = "text";
+
+        eyeIcon.classList.replace("fa-eye", "fa-eye-slash");
+
+        button.setAttribute("aria-label", "Hide password");
+
+      } else {
+
+        password.type = "password";
+
+        eyeIcon.classList.replace("fa-eye-slash", "fa-eye");
+
+        button.setAttribute("aria-label", "Show password");
+
+      }
+
+    }
+
+  </script>
 
 </body>
 </html>

@@ -1,76 +1,71 @@
+
 <header class="top-navbar">
-  
-  <!-- Left: Brand & Navigation Menu -->
-  <div class="nav-section-left">
-    <a href="/recruiter_dashboard" class="brand-logo">
-      <div class="brand-icon">H</div>
-      <span class="brand-name">HireConnect <span style="font-size: 11px; background: #18181B; color: #FFF; padding: 2px 6px; border-radius: 4px; margin-left: 4px;">Recruiter</span></span>
-    </a>
 
-    <nav>
-      <ul class="top-nav-menu">
-        <li class="<%= typeof active !== 'undefined' && active === 'dashboard' ? 'active' : '' %>">
-          <a href="/recruiter_dashboard">
-            <i class="fa-solid fa-house"></i>
-            Dashboard
-          </a>
-        </li>
+    <!-- LEFT SECTION: BRAND AND NAVIGATION -->
+    <div class="nav-section-left">
 
-        <li class="<%= typeof active !== 'undefined' && active === 'manage_jobs' ? 'active' : '' %>">
-          <a href="/recruiter_dashboard/manage_jobs">
-            <i class="fa-solid fa-briefcase"></i>
-            Manage Jobs
-          </a>
-        </li>
+        <a href="/recruiter_dashboard" class="brand-logo">
+            <div class="brand-icon">H</div>
 
-        <li class="<%= typeof active !== 'undefined' && active === 'applicants' ? 'active' : '' %>">
-          <a href="/recruiter_dashboard/view_applicants">
-            <i class="fa-solid fa-users"></i>
-            Applicants
-          </a>
-        </li>
+            <span class="brand-name">
+                HireConnect
+                <span style="font-size:11px; background:#18181B; color:#FFF; padding:2px 6px; border-radius:4px; margin-left:4px;">
+                    Recruiter
+                </span>
+            </span>
+        </a>
 
-        <li class="<%= typeof active !== 'undefined' && active === 'interviews' ? 'active' : '' %>">
-          <a href="/recruiter_dashboard/interview_schedule">
-            <i class="fa-solid fa-calendar-days"></i>
-            Interviews
-          </a>
-        </li>
+        <!-- Navigation Menu -->
+        <nav>
+            <ul class="top-nav-menu">
 
-        <li class="<%= typeof active !== 'undefined' && active === 'company' ? 'active' : '' %>">
-          <a href="/recruiter_dashboard/company_profile">
-            <i class="fa-solid fa-building"></i>
-            Company
-          </a>
-        </li>
-      </ul>
-    </nav>
-  </div>
+                <li class="<%= typeof active !== 'undefined' && active === 'dashboard' ? 'active' : '' %>">
+                    <a href="/recruiter_dashboard">
+                        <i class="fa-solid fa-house"></i>
+                        Dashboard
+                    </a>
+                </li>
 
-  <!-- Right: Search, Post Job CTA, Notifications & Profile -->
-  <div class="nav-section-right">
-    <div class="search-box">
-      
-      <input type="text" class="search-input" >
+                <li class="<%= typeof active !== 'undefined' && active === 'manage_jobs' ? 'active' : '' %>">
+                    <a href="/recruiter_dashboard/manage_jobs">
+                        <i class="fa-solid fa-briefcase"></i>
+                        Manage Jobs
+                    </a>
+                </li>
+
+                <li class="<%= typeof active !== 'undefined' && active === 'interviews' ? 'active' : '' %>">
+                    <a href="/recruiter_dashboard/interview_schedule">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        Interviews
+                    </a>
+                </li>
+
+                <li class="<%= typeof active !== 'undefined' && active === 'company' ? 'active' : '' %>">
+                    <a href="/recruiter_dashboard/company_profile">
+                        <i class="fa-solid fa-building"></i>
+                        Company
+                    </a>
+                </li>
+
+            </ul>
+        </nav>
+
     </div>
 
-    <!-- Post Job Primary Action Button -->
-    <a href="/recruiter_dashboard/post_job" class="btn-resume-builder">
-      <i class="fa-solid fa-plus"></i>
-      Post Job
-    </a>
 
-   
+    <!-- RIGHT SECTION: POST JOB AND LOGOUT -->
+    <div class="nav-section-right">
 
-    <a href="/logout" class="logout-icon" title="Logout">
-      <i class="fa-solid fa-right-from-bracket"></i>
-    </a>
+        <a href="/recruiter_dashboard/post_job" class="btn-resume-builder">
+            <i class="fa-solid fa-plus"></i>
+            <span>Post Job</span>
+        </a>
 
-   <div class="user-avatar">
-  <% if (typeof companyLogo !== 'undefined' && companyLogo) { %>
-    <img src="<%= companyLogo %>" alt="Company Logo">
-  <% } %>
-</div>
-  </div>
+        <a href="/logout" class="logout-icon" title="Logout">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Logout</span>
+        </a>
+
+    </div>
 
 </header>

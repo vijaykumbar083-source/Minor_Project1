@@ -1,84 +1,79 @@
+
 <header class="top-navbar">
-  
-  <!-- Left: Brand Logo & Navigation Links -->
-  <div class="nav-section-left">
-    <a href="/user_dashboard" class="brand-logo">
-      <div class="brand-icon">H</div>
-      <span class="brand-name">HireConnect</span>
-    </a>
 
-    <nav>
-      <ul class="top-nav-menu">
-        <li class="<%= typeof active !== 'undefined' && active === 'dashboard' ? 'active' : '' %>">
-          <a href="/user_dashboard">
-            <i class="fa-solid fa-house"></i>
-            Dashboard
-          </a>
-        </li>
+    <!-- LEFT SECTION: BRAND AND NAVIGATION -->
+    <div class="nav-section-left">
 
-        <li class="<%= typeof active !== 'undefined' && active === 'profile' ? 'active' : '' %>">
-          <a href="/profile">
-            <i class="fa-solid fa-user"></i>
-            My Profile
-          </a>
-        </li>
+        <a href="/user_dashboard" class="brand-logo">
+            <div class="brand-icon">H</div>
+            <span class="brand-name">HireConnect</span>
+        </a>
 
-        <li class="<%= typeof active !== 'undefined' && active === 'resume' ? 'active' : '' %>">
-          <a href="/resume">
-            <i class="fa-solid fa-file"></i>
-            Resume
-          </a>
-        </li>
+        <!-- Navigation Menu -->
+        <nav>
+            <ul class="top-nav-menu">
 
-        <li class="<%= typeof active !== 'undefined' && active === 'jobs' ? 'active' : '' %>">
-          <a href="/jobs">
-            <i class="fa-solid fa-briefcase"></i>
-            Jobs
-          </a>
-        </li>
+                <li class="<%= typeof active !== 'undefined' && active === 'dashboard' ? 'active' : '' %>">
+                    <a href="/user_dashboard">
+                        <i class="fa-solid fa-house"></i>
+                        Dashboard
+                    </a>
+                </li>
 
-        <li class="<%= typeof active !== 'undefined' && active === 'applications' ? 'active' : '' %>">
-          <a href="/applications">
-            <i class="fa-solid fa-paper-plane"></i>
-            Applications
-          </a>
-        </li>
+                <li class="<%= typeof active !== 'undefined' && active === 'profile' ? 'active' : '' %>">
+                    <a href="/profile">
+                        <i class="fa-solid fa-user"></i>
+                        My Profile
+                    </a>
+                </li>
 
-        <li class="<%= typeof active !== 'undefined' && active === 'interviews' ? 'active' : '' %>">
-          <a href="/interviews">
-            <i class="fa-solid fa-calendar-days"></i>
-            Interviews
-          </a>
-        </li>
+                <li class="<%= typeof active !== 'undefined' && active === 'resume' ? 'active' : '' %>">
+                    <a href="/resume">
+                        <i class="fa-solid fa-file"></i>
+                        Resume
+                    </a>
+                </li>
 
-       
-      </ul>
-    </nav>
-  </div>
+                <li class="<%= typeof active !== 'undefined' && active === 'jobs' ? 'active' : '' %>">
+                    <a href="/jobs">
+                        <i class="fa-solid fa-briefcase"></i>
+                        Jobs
+                    </a>
+                </li>
 
-  <!-- Right: Search, Resume Builder CTA, Notifications, Profile & Logout -->
-  <div class="nav-section-right">
-    <div class="search-box">
-      
-      <input type="text" class="search-input">
+                <li class="<%= typeof active !== 'undefined' && active === 'applications' ? 'active' : '' %>">
+                    <a href="/applications">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        Applications
+                    </a>
+                </li>
+
+                <li class="<%= typeof active !== 'undefined' && active === 'interviews' ? 'active' : '' %>">
+                    <a href="/interviews">
+                        <i class="fa-solid fa-calendar-days"></i>
+                        Interviews
+                    </a>
+                </li>
+
+            </ul>
+        </nav>
+
     </div>
 
-    <a href="/builder" class="btn-resume-builder">
-      <i class="fa-solid fa-wand-magic-sparkles"></i>
-      Resume Builder
-    </a>
 
-    
+    <!-- RIGHT SECTION: RESUME BUILDER AND LOGOUT -->
+    <div class="nav-section-right">
 
-    <a href="/logout" class="logout-icon" title="Logout">
-      <i class="fa-solid fa-right-from-bracket"></i>
-    </a>
+        <a href="/builder" class="btn-resume-builder">
+            <i class="fa-solid fa-wand-magic-sparkles"></i>
+            <span>Resume Builder</span>
+        </a>
 
-    <div class="user-avatar">
-    <% if (profileAvatar) { %>
-        <img src="<%= profileAvatar %>" alt="User Profile">
-    <% } %>
+        <a href="/logout" class="logout-icon" title="Logout">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            <span>Logout</span>
+        </a>
+
     </div>
-</div>
 
 </header>

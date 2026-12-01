@@ -4,19 +4,74 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Create Account</title>
+
+    <title>Create Account - HireConnect</title>
 
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
     <link rel="stylesheet" href="/style.css">
+
+    <style>
+        /* Password Eye Icon */
+        .password-input-wrapper {
+            position: relative !important;
+            width: 100% !important;
+            display: block !important;
+        }
+
+        .password-input-wrapper input {
+            width: 100% !important;
+            box-sizing: border-box !important;
+            padding-right: 45px !important;
+        }
+
+        .password-input-wrapper .toggle-password {
+            position: absolute !important;
+            right: 12px !important;
+            top: 50% !important;
+            transform: translateY(-50%) !important;
+            width: auto !important;
+            height: auto !important;
+            padding: 5px !important;
+            margin: 0 !important;
+            border: none !important;
+            background: transparent !important;
+            color: #777 !important;
+            cursor: pointer;
+            z-index: 10;
+            font-size: 16px;
+            line-height: 1;
+        }
+
+        .password-input-wrapper .toggle-password:hover {
+            color: #FF5A1F !important;
+        }
+
+        .password-rules {
+            margin-top: 10px;
+            padding-left: 4px;
+        }
+
+        .password-rules p {
+            color: #DC2626;
+            font-size: 11px;
+            margin: 5px 0;
+        }
+
+        .password-rules p.valid {
+            color: #137333;
+        }
+    </style>
+
 </head>
 
 <body class="auth-body">
 
     <div class="auth-container">
+
         <div class="auth-card">
 
-            <!-- Header Section -->
+            <!-- Header -->
             <div class="auth-header">
                 <h2>Create Account</h2>
                 <p>Sign up to get started with your account</p>
@@ -25,116 +80,91 @@
             <!-- Registration Form -->
             <form action="/signup" method="POST" class="auth-form">
 
-                <!-- First Name & Last Name (Side by Side) -->
+                <!-- First Name & Last Name -->
                 <div class="form-row">
-                    <!-- First Name (Required) -->
+
                     <div class="form-group">
                         <label for="firstName" class="form-label">First Name</label>
+
                         <div class="input-wrapper">
                             <i class="fa-solid fa-user input-icon"></i>
+
                             <input type="text" id="firstName" name="firstName" class="form-input" placeholder="John"
                                 required>
                         </div>
                     </div>
 
-                    <!-- Last Name (Optional) -->
                     <div class="form-group">
                         <label for="lastName" class="form-label">Last Name</label>
+
                         <div class="input-wrapper">
                             <i class="fa-solid fa-user input-icon"></i>
+
                             <input type="text" id="lastName" name="lastName" class="form-input" placeholder="Doe">
                         </div>
                     </div>
+
                 </div>
 
-                <!-- Email (Required) -->
+                <!-- Email -->
                 <div class="form-group">
+
                     <label for="email" class="form-label">Email Address</label>
+
                     <div class="input-wrapper">
                         <i class="fa-solid fa-envelope input-icon"></i>
+
                         <input type="email" id="email" name="email" class="form-input" placeholder="john@example.com"
                             required>
                     </div>
-                </div>
 
+                </div>
 
                 <!-- Password -->
                 <div class="form-group">
+
                     <label for="password" class="form-label">Password</label>
 
-                    <div class="input-wrapper">
+                    <div class="input-wrapper password-input-wrapper">
+
                         <i class="fa-solid fa-lock input-icon"></i>
+
                         <input type="password" id="password" name="password" class="form-input"
                             placeholder="Create a strong password" minlength="8"
                             pattern="(?=.*[a-z])(?=.*[A-Z])(?=.*[0-9])(?=.*[@$!%*?&#]).{8,}"
                             title="Use at least 8 characters, including uppercase, lowercase, number and special character."
                             autocomplete="new-password" required>
+
+                        <button type="button" class="toggle-password" onclick="togglePassword()"
+                            aria-label="Show password">
+                            <i class="fa-solid fa-eye" id="eyeIcon"></i>
+                        </button>
+
                     </div>
 
+                    <!-- Password Rules -->
                     <div class="password-rules">
+
                         <p id="length">✗ At least 8 characters</p>
                         <p id="uppercase">✗ One uppercase letter (A-Z)</p>
                         <p id="lowercase">✗ One lowercase letter (a-z)</p>
                         <p id="number">✗ One number (0-9)</p>
                         <p id="special">✗ One special character (@$!%*?&)</p>
+
                     </div>
+
                 </div>
 
-                <style>
-                    .password-rules {
-                        margin-top: 10px;
-                        padding-left: 4px;
-                    }
-
-                    .password-rules p {
-                        color: #DC2626;
-                        font-size: 11px;
-                        margin: 5px 0;
-                    }
-
-                    .password-rules p.valid {
-                        color: #137333;
-                    }
-                </style>
-
-                <script>
-                    const passwordInput = document.getElementById("password");
-
-                    passwordInput.addEventListener("input", function () {
-                        const password = this.value;
-
-                        const rules = {
-                            length: password.length >= 8,
-                            uppercase: /[A-Z]/.test(password),
-                            lowercase: /[a-z]/.test(password),
-                            number: /[0-9]/.test(password),
-                            special: /[@$!%*?&]/.test(password)
-                        };
-
-                        Object.keys(rules).forEach(rule => {
-                            const element = document.getElementById(rule);
-                            element.classList.toggle("valid", rules[rule]);
-                            element.textContent =
-                                (rules[rule] ? "✓ " : "✗ ") +
-                                {
-                                    length: "At least 8 characters",
-                                    uppercase: "One uppercase letter (A-Z)",
-                                    lowercase: "One lowercase letter (a-z)",
-                                    number: "One number (0-9)",
-                                    special: "One special character (@$!%*?&)"
-                                }[rule];
-                        });
-                    });
-                </script>
-
-
-                <!-- User Type Enum (Required: "user" | "recruiter") -->
+                <!-- User Type -->
                 <div class="form-group">
+
                     <label class="form-label">I am registering as a</label>
+
                     <div class="role-selector">
 
                         <label class="role-option">
                             <input type="radio" name="userType" value="user" checked required>
+
                             <div class="role-box">
                                 <i class="fa-solid fa-user-gear"></i>
                                 <span>Job Seeker</span>
@@ -143,6 +173,7 @@
 
                         <label class="role-option">
                             <input type="radio" name="userType" value="recruiter" required>
+
                             <div class="role-box">
                                 <i class="fa-solid fa-briefcase"></i>
                                 <span>Recruiter</span>
@@ -150,22 +181,109 @@
                         </label>
 
                     </div>
+
                 </div>
 
-                <!-- Submit Button -->
+                <!-- Submit -->
                 <button type="submit" class="btn-full">
-                    Create Account <i class="fa-solid fa-arrow-right"></i>
+                    Create Account
+                    <i class="fa-solid fa-arrow-right"></i>
                 </button>
 
             </form>
 
-
+            <!-- Footer -->
             <div class="auth-footer">
-                <p>Already have an account? <a href="/login" class="register-link">Sign in</a></p>
+                <p>
+                    Already have an account?
+                    <a href="/login" class="register-link">Sign in</a>
+                </p>
             </div>
 
         </div>
+
     </div>
+
+    <!-- JavaScript -->
+    <script>
+
+        // Show / Hide Password
+        function togglePassword() {
+
+            const password = document.getElementById("password");
+            const eyeIcon = document.getElementById("eyeIcon");
+            const button = document.querySelector(".toggle-password");
+
+            if (password.type === "password") {
+
+                password.type = "text";
+
+                eyeIcon.classList.replace("fa-eye", "fa-eye-slash");
+
+                button.setAttribute("aria-label", "Hide password");
+
+            } else {
+
+                password.type = "password";
+
+                eyeIcon.classList.replace("fa-eye-slash", "fa-eye");
+
+                button.setAttribute("aria-label", "Show password");
+
+            }
+
+        }
+
+
+        // Password Validation
+        const passwordInput = document.getElementById("password");
+
+        passwordInput.addEventListener("input", function () {
+
+            const password = this.value;
+
+            const rules = {
+
+                length: password.length >= 8,
+
+                uppercase: /[A-Z]/.test(password),
+
+                lowercase: /[a-z]/.test(password),
+
+                number: /[0-9]/.test(password),
+
+                special: /[@$!%*?&]/.test(password)
+
+            };
+
+            const messages = {
+
+                length: "At least 8 characters",
+
+                uppercase: "One uppercase letter (A-Z)",
+
+                lowercase: "One lowercase letter (a-z)",
+
+                number: "One number (0-9)",
+
+                special: "One special character (@$!%*?&)"
+
+            };
+
+            Object.keys(rules).forEach(rule => {
+
+                const element = document.getElementById(rule);
+
+                element.classList.toggle("valid", rules[rule]);
+
+                element.textContent =
+                    (rules[rule] ? "✓ " : "✗ ") + messages[rule];
+
+            });
+
+        });
+
+    </script>
 
 </body>
 
