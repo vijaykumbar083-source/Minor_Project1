@@ -7,7 +7,7 @@ const sendEmail = require("../../utils/sendEmail");
 exports.forgotPassword = async (req, res) => {
 
     try {
-         const email = req.body.email
+        const email = req.body.email
             .trim()
             .toLowerCase();
 
@@ -23,28 +23,32 @@ exports.forgotPassword = async (req, res) => {
             return res.render("auth/forgot_password", {
 
                 error: null,
-            success:
+                success:
                     "If this email is registered, a reset link has been sent."
             });
 
         }
-        
-    const resetToken =crypto.randomBytes(32).toString("hex");
+
+        const resetToken = crypto.randomBytes(32).toString("hex");
 
 
-    
+
         const hashedToken = crypto.createHash("sha256").update(resetToken).digest("hex");
 
         user.resetPasswordToken = hashedToken;
 
-         user.resetPasswordExpires =new Date(Date.now() + 15 * 60 * 1000);
+        user.resetPasswordExpires = new Date(Date.now() + 15 * 60 * 1000);
 
 
         await user.save();
 
-    const resetLink =`http://localhost:3001/reset_password/${resetToken}`;
+        const baseUrl = (
+            process.env.APP_BASE_URL || "http://localhost:3001"
+        ).replace(/\/$/, "");
 
-    await sendEmail(
+        const resetLink = `${baseUrl}/reset_password/${resetToken}`;
+
+        await sendEmail(
 
             user.email,
 
@@ -115,7 +119,7 @@ exports.forgotPassword = async (req, res) => {
         );
 
 
-        
+
 
         res.render("auth/forgot_password", {
 
