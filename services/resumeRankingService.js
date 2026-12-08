@@ -1,53 +1,141 @@
 
 const ResumeRanking = require("../models/resumeRanking");
+const Application = require("../models/application");
+
 const { analyzeResume } = require("./resumeAnalysisService");
 const { calculateRankingScore } = require("./rankingScoreService");
 
+const STALE_PROCESSING_MINUTES = 10;
+
 async function rankApplication(applicationId) {
-  // Claim the ranking record so two requests cannot process it together.
+  // 1. Find application and its job.
+  const application = await Application.findById(applicationId)
+    .populate("job", "experienceLevel");
+
+  if (!application) {
+    throw new Error("Application not found.");
+  }
+
+  if (!application.job || !application.applicant) {
+    throw new Error("Application job or applicant is missing.");
+  }
+
+  const jobId = application.job._id;
+  const applicantId = application.applicant;
+  const level = application.job.experienceLevel;
+
+  const candidateType =
+    level === "Fresher" || level === "Entry-level"
+      ? "Fresher"
+      : "Experienced";
+
+  const algorithm =
+    candidateType === "Fresher"
+      ? "FRESH-PROOF"
+      : "AHEAD-Rank";
+
+  // 2. Create ranking record if it does not exist.
+  let existingRanking = await ResumeRanking.findOne({
+    application: applicationId
+  });
+
+  if (!existingRanking) {
+    try {
+      existingRanking = await ResumeRanking.create({
+        application: applicationId,
+        job: jobId,
+        applicant: applicantId,
+        candidateType,
+        algorithm,
+        analysisStatus: "Pending",
+        finalScore: null
+      });
+    } catch (error) {
+      // Handle duplicate creation by another request.
+      if (error.code !== 11000) {
+        throw error;
+      }
+
+      existingRanking = await ResumeRanking.findOne({
+        application: applicationId
+      });
+    }
+  }
+
+  if (!existingRanking) {
+    throw new Error("Unable to create ranking record.");
+  }
+
+  // 3. Keep an already completed ranking.
+  if (existingRanking.analysisStatus === "Completed") {
+    return existingRanking;
+  }
+
+  // 4. Recover stale Processing records.
+  const staleTime = new Date(
+    Date.now() - STALE_PROCESSING_MINUTES * 60 * 1000
+  );
+
+  const claimConditions = {
+    application: applicationId,
+    $or: [
+      {
+        analysisStatus: {
+          $in: ["Pending", "Failed"]
+        }
+      },
+      {
+        analysisStatus: "Processing",
+        updatedAt: { $lt: staleTime }
+      }
+    ]
+  };
+
+  // 5. Claim ranking so concurrent requests do not process it together.
   const claimedRanking = await ResumeRanking.findOneAndUpdate(
-    {
-      application: applicationId,
-      analysisStatus: { $in: ["Pending", "Failed"] }
-    },
+    claimConditions,
     {
       $set: {
         analysisStatus: "Processing",
-        analysisError: ""
+        analysisError: "",
+        job: jobId,
+        applicant: applicantId,
+        candidateType,
+        algorithm
       }
     },
     {
-      new: true
+      new: true,
+      runValidators: true
     }
   );
 
-  // No Pending/Failed record means it may already be processing or completed.
   if (!claimedRanking) {
-    return ResumeRanking.findOne({ application: applicationId });
+    // Another request may already be processing it.
+    return ResumeRanking.findOne({
+      application: applicationId
+    });
   }
 
   try {
-    // 1. Analyze resume against the job.
+    // 6. Extract resume evidence using Groq.
     const result = await analyzeResume(applicationId);
 
-    // 2. Select the algorithm based on job experience level.
-    const level = result.jobDetails.experienceLevel;
+    const analysis = result.analysis;
 
-    const candidateType =
-      level === "Fresher" || level === "Entry-level"
-        ? "Fresher"
-        : "Experienced";
+    if (!analysis || !analysis.scores) {
+      throw new Error("Resume analysis scores are missing.");
+    }
 
-    // 3. Calculate the final score using Node.js.
+    // 7. Calculate ranking using deterministic Node.js algorithm.
     const ranking = calculateRankingScore(
-      result.analysis,
+      analysis,
       candidateType
     );
 
-    const analysis = result.analysis;
     const skillAnalysis = analysis.skillAnalysis || {};
 
-    // 4. Prepare project evidence.
+    // 8. Prepare project evidence.
     const projectEvidence = (analysis.projects || []).map(project => ({
       projectName: project.projectName || "Unnamed Project",
       relevance: project.relevance ?? 0,
@@ -59,9 +147,12 @@ async function rankApplication(applicationId) {
         : []
     }));
 
-    // 5. Save completed ranking.
+    // 9. Save successful ranking.
     const savedRanking = await ResumeRanking.findOneAndUpdate(
-      { application: result.applicationId },
+      {
+        application: applicationId,
+        analysisStatus: "Processing"
+      },
       {
         $set: {
           job: result.jobId,
@@ -92,20 +183,36 @@ async function rankApplication(applicationId) {
       }
     );
 
+    if (!savedRanking) {
+      throw new Error(
+        "Ranking could not be saved because its processing claim was lost."
+      );
+    }
+
+    console.log(
+      `Ranking completed for application ${applicationId}: ${ranking.score}`
+    );
+
     return savedRanking;
 
   } catch (error) {
     console.error(
       `Ranking failed for application ${applicationId}:`,
-      error
+      error.message
     );
 
-    await ResumeRanking.findOneAndUpdate(
-      { application: applicationId },
+    // Only mark the record failed if it is still Processing.
+    // Do not overwrite a completed ranking.
+    await ResumeRanking.updateOne(
+      {
+        application: applicationId,
+        analysisStatus: "Processing"
+      },
       {
         $set: {
           analysisStatus: "Failed",
-          analysisError: error.message || "Resume analysis failed."
+          analysisError:
+            error.message || "Resume analysis failed."
         }
       }
     );

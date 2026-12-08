@@ -5,7 +5,12 @@ const Job = require("../models/job");
 const { extractResumeData } = require("./resumeDataService");
 const { generateAIResponse } = require("./geminiService");
 
+// Extract JSON from the AI response.
 function extractJSON(response) {
+  if (typeof response !== "string" || !response.trim()) {
+    throw new Error("AI provider returned an empty response.");
+  }
+
   const cleaned = response
     .replace(/```json/gi, "")
     .replace(/```/g, "")
@@ -15,12 +20,19 @@ function extractJSON(response) {
   const end = cleaned.lastIndexOf("}");
 
   if (start === -1 || end === -1) {
-    throw new Error("Gemini did not return valid JSON.");
+    throw new Error("AI provider did not return valid JSON.");
   }
 
-  return JSON.parse(cleaned.substring(start, end + 1));
+  try {
+    return JSON.parse(cleaned.substring(start, end + 1));
+  } catch (error) {
+    throw new Error(
+      `Unable to parse AI analysis JSON: ${error.message}`
+    );
+  }
 }
 
+// Validate scores between 0 and 100.
 function validateScore(value, fieldName) {
   const score = Number(value);
 
@@ -32,24 +44,28 @@ function validateScore(value, fieldName) {
 }
 
 async function analyzeResume(applicationId) {
+  // 1. Find application.
   const application = await Application.findById(applicationId);
 
   if (!application) {
     throw new Error("Application not found.");
   }
 
+  // 2. Find job.
   const job = await Job.findById(application.job);
 
   if (!job) {
     throw new Error("Job not found.");
   }
 
+  // 3. Extract resume text.
   const resume = await extractResumeData(applicationId);
 
   if (!resume || !resume.resumeText) {
     throw new Error("Resume text could not be extracted.");
   }
 
+  // 4. Prepare job details.
   const jobDetails = {
     title: job.title,
     experienceLevel: job.experienceLevel,
@@ -58,6 +74,7 @@ async function analyzeResume(applicationId) {
     requirements: job.requirements || ""
   };
 
+  // 5. AI prompt: evidence extraction only.
   const prompt = `
 You are a professional resume analysis assistant for HireConnect.
 
@@ -174,17 +191,24 @@ For missing evidence:
 - Return no Markdown or explanation outside the JSON.
 `;
 
+  // 6. Get evidence analysis from Groq.
   const aiResponse = await generateAIResponse(prompt);
+
+  // 7. Parse JSON.
   const analysis = extractJSON(aiResponse);
 
+  // 8. Validate response structure.
   if (
+    !analysis ||
+    typeof analysis !== "object" ||
     !analysis.skillAnalysis ||
     !analysis.scores ||
     !Array.isArray(analysis.projects)
   ) {
-    throw new Error("Gemini returned an incomplete analysis.");
+    throw new Error("AI provider returned an incomplete analysis.");
   }
 
+  // 9. Validate skill categories.
   const skillCategories = [
     "matched",
     "equivalent",
@@ -194,10 +218,13 @@ For missing evidence:
 
   for (const category of skillCategories) {
     if (!Array.isArray(analysis.skillAnalysis[category])) {
-      throw new Error(`Invalid skill analysis category: ${category}`);
+      throw new Error(
+        `Invalid skill analysis category: ${category}`
+      );
     }
   }
 
+  // 10. Validate extracted evidence scores.
   const scoreFields = [
     "skills",
     "projectRelevance",
@@ -221,38 +248,57 @@ For missing evidence:
     );
   }
 
+  // 11. Validate individual projects.
   analysis.projects = analysis.projects.map((project, index) => {
     if (!project || typeof project !== "object") {
-      throw new Error(`Invalid project at position ${index + 1}`);
+      throw new Error(
+        `Invalid project at position ${index + 1}`
+      );
     }
 
     return {
-      projectName: String(project.projectName || "Unnamed Project"),
-      relevance: validateScore(project.relevance, "project relevance"),
-      ownership: validateScore(project.ownership, "project ownership"),
+      projectName: String(
+        project.projectName || "Unnamed Project"
+      ),
+
+      relevance: validateScore(
+        project.relevance,
+        "project relevance"
+      ),
+
+      ownership: validateScore(
+        project.ownership,
+        "project ownership"
+      ),
+
       functionality: validateScore(
         project.functionality,
         "project functionality"
       ),
+
       verification: validateScore(
         project.verification,
         "project verification"
       ),
+
       evidence: Array.isArray(project.evidence)
         ? project.evidence.map(item => String(item))
         : []
     };
   });
 
+  // 12. Validate confidence.
   analysis.confidence = validateScore(
     analysis.confidence,
     "confidence"
   );
 
+  // 13. Validate limitations.
   if (!Array.isArray(analysis.limitations)) {
     analysis.limitations = [];
   }
 
+  // 14. Return analysis to ranking service.
   return {
     applicationId,
     jobId: job._id,
