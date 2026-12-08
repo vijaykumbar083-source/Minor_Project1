@@ -6,6 +6,7 @@ const Resume = require("../models/resumeModel");
 const UploadedResume = require("../models/resume");
 const ResumeRanking = require("../models/resumeRanking");
 const Interview = require("../models/interview");
+const mongoose = require("mongoose");
 
 
 // =====================================
@@ -40,22 +41,63 @@ exports.recruiter_dashboard = async (req, res) => {
 };
 
 
+
 // =====================================
-// DELETE JOB
+// DELETE JOB + RELATED APPLICATIONS + RANKINGS
 // =====================================
 
 exports.delete_job = async (req, res) => {
-    try {
-        const deletedJob = await Job.findOneAndDelete({
-            _id: req.params.id,
-            recruiter: req.session.userId
-        });
+    const session = await mongoose.startSession();
 
-        if (!deletedJob) {
-            return res.status(404).send(
-                "Job not found or it does not belong to your account."
+    try {
+        await session.withTransaction(async () => {
+
+            // 1. Verify job ownership
+            const job = await Job.findOne({
+                _id: req.params.id,
+                recruiter: req.session.userId
+            }).session(session);
+
+            if (!job) {
+                const error = new Error(
+                    "Job not found or it does not belong to your account."
+                );
+                error.status = 404;
+                throw error;
+            }
+
+            // 2. Find all applications belonging to this job
+            const applications = await Application.find({
+                job: job._id,
+                recruiter: req.session.userId
+            })
+                .select("_id")
+                .session(session);
+
+            const applicationIds = applications.map(
+                application => application._id
             );
-        }
+
+            // 3. Delete rankings related to this job
+            await ResumeRanking.deleteMany({
+                $or: [
+                    { job: job._id },
+                    { application: { $in: applicationIds } }
+                ]
+            }).session(session);
+
+            // 4. Delete all applications belonging to this job
+            await Application.deleteMany({
+                job: job._id,
+                recruiter: req.session.userId
+            }).session(session);
+
+            // 5. Delete the job
+            await Job.deleteOne({
+                _id: job._id,
+                recruiter: req.session.userId
+            }).session(session);
+        });
 
         return res.redirect(
             "/recruiter_dashboard/manage_jobs?saved=deleted"
@@ -63,9 +105,20 @@ exports.delete_job = async (req, res) => {
 
     } catch (error) {
         console.error("DELETE JOB ERROR:", error);
-        return res.status(500).send("Unable to delete job.");
+
+        if (error.status === 404) {
+            return res.status(404).send(error.message);
+        }
+
+        return res.status(500).send(
+            "Unable to delete job and its related records."
+        );
+
+    } finally {
+        await session.endSession();
     }
 };
+
 
 
 // =====================================
